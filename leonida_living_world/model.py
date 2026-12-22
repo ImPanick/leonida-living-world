@@ -149,7 +149,7 @@ class Event:
         if "contact" in data:
             choice(data["contact"], {"rear_end", "parked", "crossing", "unclear"}, "contact")
         if "offense" in data:
-            choice(data["offense"], {"assault", "theft", "vandalism", "dangerous_driving"}, "offense")
+            choice(data["offense"], {"assault", "theft", "vandalism", "dangerous_driving", "fictional_deal", "mugging", "robbery"}, "offense")
         for name in ("blocked_for_ms", "impact_mm_s"):
             if name in data:
                 integer(data[name], name, maximum=600000)

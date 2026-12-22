@@ -1,0 +1,165 @@
+{
+  "schema_version": 2,
+  "name": "fictional_npc_deal",
+  "seed": 17,
+  "context": {
+    "session_id": "fictional-session",
+    "save_slot": "synthetic-slot",
+    "mode": "standalone"
+  },
+  "actors": [
+    {
+      "ref": "dealer@1",
+      "role": "npc",
+      "x_mm": 0
+    },
+    {
+      "ref": "victim@1",
+      "role": "npc",
+      "x_mm": 1000,
+      "facing": "west"
+    },
+    {
+      "ref": "player@1",
+      "role": "player",
+      "x_mm": -500
+    },
+    {
+      "ref": "witness@1",
+      "role": "npc",
+      "x_mm": -5000
+    },
+    {
+      "ref": "p1@1",
+      "role": "police",
+      "x_mm": 40000,
+      "facing": "west"
+    },
+    {
+      "ref": "p2@1",
+      "role": "police",
+      "x_mm": 50000,
+      "facing": "west"
+    }
+  ],
+  "intentions": [
+    {
+      "actor": "dealer@1",
+      "district": "demo_yard",
+      "archetype": "dealer",
+      "stock": "dealer_stock",
+      "pocket": "dealer_pocket"
+    },
+    {
+      "actor": "victim@1",
+      "district": "demo_yard",
+      "archetype": "buyer",
+      "pocket": "victim_pocket"
+    },
+    {
+      "actor": "player@1",
+      "district": "demo_yard",
+      "archetype": "private",
+      "stash": "player_stash",
+      "pocket": "player_pocket"
+    }
+  ],
+  "environment": {
+    "district": "demo_yard",
+    "density": 100
+  },
+  "districts": [
+    {
+      "id": "demo_yard",
+      "revision": 1,
+      "label": "Demonstration Yard (fictional)",
+      "gang_area": true,
+      "activity": 10000,
+      "weights": {
+        "fictional_deal": 100
+      }
+    }
+  ],
+  "bags": [
+    {
+      "id": "dealer_stock",
+      "owner": "dealer@1",
+      "kind": "stock",
+      "capacity": 10,
+      "items": {
+        "fictional_contraband": 3
+      }
+    },
+    {
+      "id": "victim_pocket",
+      "owner": "victim@1",
+      "kind": "pocket",
+      "capacity": 10,
+      "items": {
+        "fictional_credit": 3
+      }
+    },
+    {
+      "id": "player_stash",
+      "owner": "player@1",
+      "kind": "stash",
+      "capacity": 10,
+      "items": {}
+    },
+    {
+      "id": "player_pocket",
+      "owner": "player@1",
+      "kind": "pocket",
+      "capacity": 10,
+      "items": {
+        "fictional_credit": 1
+      }
+    },
+    {
+      "id": "dealer_pocket",
+      "owner": "dealer@1",
+      "kind": "pocket",
+      "capacity": 10,
+      "items": {}
+    }
+  ],
+  "frames": [
+    {
+      "id": "start",
+      "at_ms": 0
+    },
+    {
+      "id": "report",
+      "at_ms": 1500
+    },
+    {
+      "id": "finish",
+      "at_ms": 4000
+    },
+    {
+      "id": "cleanup",
+      "at_ms": 6000
+    }
+  ],
+  "expectations": {
+    "summary": {
+      "started": 1,
+      "completed": 1,
+      "transactions": 1,
+      "police_responses": 1,
+      "victim_responses": 0
+    },
+    "bags": {
+      "victim_pocket": {
+        "fictional_contraband": 1,
+        "fictional_credit": 2
+      },
+      "dealer_stock": {
+        "fictional_contraband": 2
+      },
+      "dealer_pocket": {
+        "fictional_credit": 1
+      }
+    }
+  }
+}

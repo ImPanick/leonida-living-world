@@ -1,0 +1,1402 @@
+{
+  "schema_version": 2,
+  "name": "quiet_life_variety",
+  "seed": 17,
+  "context": {
+    "session_id": "fictional-session",
+    "save_slot": "synthetic-slot",
+    "mode": "standalone"
+  },
+  "actors": [
+    {
+      "ref": "n0_0@1",
+      "role": "npc",
+      "x_mm": 0
+    },
+    {
+      "ref": "n0_1@1",
+      "role": "npc",
+      "x_mm": 300
+    },
+    {
+      "ref": "n0_2@1",
+      "role": "npc",
+      "x_mm": 600
+    },
+    {
+      "ref": "n0_3@1",
+      "role": "npc",
+      "x_mm": 900
+    },
+    {
+      "ref": "n0_4@1",
+      "role": "npc",
+      "x_mm": 1200
+    },
+    {
+      "ref": "n0_5@1",
+      "role": "npc",
+      "x_mm": 1500
+    },
+    {
+      "ref": "n0_6@1",
+      "role": "npc",
+      "x_mm": 1800
+    },
+    {
+      "ref": "n0_7@1",
+      "role": "npc",
+      "x_mm": 2100
+    },
+    {
+      "ref": "n1_0@1",
+      "role": "npc",
+      "x_mm": 100000
+    },
+    {
+      "ref": "n1_1@1",
+      "role": "npc",
+      "x_mm": 100300
+    },
+    {
+      "ref": "n1_2@1",
+      "role": "npc",
+      "x_mm": 100600
+    },
+    {
+      "ref": "n1_3@1",
+      "role": "npc",
+      "x_mm": 100900
+    },
+    {
+      "ref": "n1_4@1",
+      "role": "npc",
+      "x_mm": 101200
+    },
+    {
+      "ref": "n1_5@1",
+      "role": "npc",
+      "x_mm": 101500
+    },
+    {
+      "ref": "n1_6@1",
+      "role": "npc",
+      "x_mm": 101800
+    },
+    {
+      "ref": "n1_7@1",
+      "role": "npc",
+      "x_mm": 102100
+    }
+  ],
+  "intentions": [
+    {
+      "actor": "n0_0@1",
+      "district": "meadow_arcade",
+      "archetype": "social"
+    },
+    {
+      "actor": "n0_1@1",
+      "district": "meadow_arcade",
+      "archetype": "helpful"
+    },
+    {
+      "actor": "n0_2@1",
+      "district": "meadow_arcade",
+      "archetype": "commuter",
+      "mobility": "driver"
+    },
+    {
+      "actor": "n0_3@1",
+      "district": "meadow_arcade",
+      "archetype": "private"
+    },
+    {
+      "actor": "n0_4@1",
+      "district": "meadow_arcade",
+      "archetype": "social"
+    },
+    {
+      "actor": "n0_5@1",
+      "district": "meadow_arcade",
+      "archetype": "helpful"
+    },
+    {
+      "actor": "n0_6@1",
+      "district": "meadow_arcade",
+      "archetype": "commuter",
+      "mobility": "driver"
+    },
+    {
+      "actor": "n0_7@1",
+      "district": "meadow_arcade",
+      "archetype": "private"
+    },
+    {
+      "actor": "n1_0@1",
+      "district": "lantern_quay",
+      "archetype": "social"
+    },
+    {
+      "actor": "n1_1@1",
+      "district": "lantern_quay",
+      "archetype": "helpful"
+    },
+    {
+      "actor": "n1_2@1",
+      "district": "lantern_quay",
+      "archetype": "commuter",
+      "mobility": "driver"
+    },
+    {
+      "actor": "n1_3@1",
+      "district": "lantern_quay",
+      "archetype": "private"
+    },
+    {
+      "actor": "n1_4@1",
+      "district": "lantern_quay",
+      "archetype": "social"
+    },
+    {
+      "actor": "n1_5@1",
+      "district": "lantern_quay",
+      "archetype": "helpful"
+    },
+    {
+      "actor": "n1_6@1",
+      "district": "lantern_quay",
+      "archetype": "commuter",
+      "mobility": "driver"
+    },
+    {
+      "actor": "n1_7@1",
+      "district": "lantern_quay",
+      "archetype": "private"
+    }
+  ],
+  "environment": {
+    "district": "meadow_arcade",
+    "density": 65
+  },
+  "bags": [],
+  "frames": [
+    {
+      "id": "f0",
+      "at_ms": 0,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f1",
+      "at_ms": 1000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f2",
+      "at_ms": 2000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f3",
+      "at_ms": 3000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f4",
+      "at_ms": 4000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f5",
+      "at_ms": 5000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f6",
+      "at_ms": 6000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f7",
+      "at_ms": 7000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f8",
+      "at_ms": 8000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f9",
+      "at_ms": 9000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f10",
+      "at_ms": 10000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f11",
+      "at_ms": 11000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f12",
+      "at_ms": 12000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f13",
+      "at_ms": 13000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f14",
+      "at_ms": 14000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f15",
+      "at_ms": 15000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f16",
+      "at_ms": 16000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f17",
+      "at_ms": 17000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f18",
+      "at_ms": 18000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f19",
+      "at_ms": 19000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f20",
+      "at_ms": 20000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f21",
+      "at_ms": 21000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f22",
+      "at_ms": 22000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f23",
+      "at_ms": 23000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f24",
+      "at_ms": 24000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f25",
+      "at_ms": 25000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f26",
+      "at_ms": 26000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f27",
+      "at_ms": 27000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f28",
+      "at_ms": 28000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f29",
+      "at_ms": 29000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f30",
+      "at_ms": 30000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f31",
+      "at_ms": 31000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f32",
+      "at_ms": 32000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f33",
+      "at_ms": 33000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f34",
+      "at_ms": 34000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f35",
+      "at_ms": 35000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f36",
+      "at_ms": 36000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f37",
+      "at_ms": 37000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f38",
+      "at_ms": 38000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f39",
+      "at_ms": 39000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "clear",
+        "time": "morning"
+      }
+    },
+    {
+      "id": "f40",
+      "at_ms": 40000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f41",
+      "at_ms": 41000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f42",
+      "at_ms": 42000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f43",
+      "at_ms": 43000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f44",
+      "at_ms": 44000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f45",
+      "at_ms": 45000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f46",
+      "at_ms": 46000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f47",
+      "at_ms": 47000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f48",
+      "at_ms": 48000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f49",
+      "at_ms": 49000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f50",
+      "at_ms": 50000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f51",
+      "at_ms": 51000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f52",
+      "at_ms": 52000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f53",
+      "at_ms": 53000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f54",
+      "at_ms": 54000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f55",
+      "at_ms": 55000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f56",
+      "at_ms": 56000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f57",
+      "at_ms": 57000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f58",
+      "at_ms": 58000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f59",
+      "at_ms": 59000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 65,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f60",
+      "at_ms": 60000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f61",
+      "at_ms": 61000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f62",
+      "at_ms": 62000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f63",
+      "at_ms": 63000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f64",
+      "at_ms": 64000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f65",
+      "at_ms": 65000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f66",
+      "at_ms": 66000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f67",
+      "at_ms": 67000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f68",
+      "at_ms": 68000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f69",
+      "at_ms": 69000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f70",
+      "at_ms": 70000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f71",
+      "at_ms": 71000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f72",
+      "at_ms": 72000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f73",
+      "at_ms": 73000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f74",
+      "at_ms": 74000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f75",
+      "at_ms": 75000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f76",
+      "at_ms": 76000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f77",
+      "at_ms": 77000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f78",
+      "at_ms": 78000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f79",
+      "at_ms": 79000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "rain",
+        "time": "evening"
+      }
+    },
+    {
+      "id": "f80",
+      "at_ms": 80000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f81",
+      "at_ms": 81000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f82",
+      "at_ms": 82000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f83",
+      "at_ms": 83000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f84",
+      "at_ms": 84000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f85",
+      "at_ms": 85000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f86",
+      "at_ms": 86000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f87",
+      "at_ms": 87000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f88",
+      "at_ms": 88000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f89",
+      "at_ms": 89000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f90",
+      "at_ms": 90000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f91",
+      "at_ms": 91000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f92",
+      "at_ms": 92000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f93",
+      "at_ms": 93000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f94",
+      "at_ms": 94000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f95",
+      "at_ms": 95000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f96",
+      "at_ms": 96000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f97",
+      "at_ms": 97000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f98",
+      "at_ms": 98000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f99",
+      "at_ms": 99000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f100",
+      "at_ms": 100000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f101",
+      "at_ms": 101000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f102",
+      "at_ms": 102000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f103",
+      "at_ms": 103000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f104",
+      "at_ms": 104000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f105",
+      "at_ms": 105000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f106",
+      "at_ms": 106000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f107",
+      "at_ms": 107000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f108",
+      "at_ms": 108000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f109",
+      "at_ms": 109000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f110",
+      "at_ms": 110000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f111",
+      "at_ms": 111000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f112",
+      "at_ms": 112000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f113",
+      "at_ms": 113000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f114",
+      "at_ms": 114000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f115",
+      "at_ms": 115000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f116",
+      "at_ms": 116000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f117",
+      "at_ms": 117000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f118",
+      "at_ms": 118000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f119",
+      "at_ms": 119000,
+      "environment": {
+        "district": "lantern_quay",
+        "density": 30,
+        "weather": "storm",
+        "time": "night"
+      }
+    },
+    {
+      "id": "f120",
+      "at_ms": 120000,
+      "environment": {
+        "district": "meadow_arcade",
+        "density": 30,
+        "weather": "clear",
+        "time": "morning"
+      }
+    }
+  ],
+  "expectations": {
+    "summary": {
+      "transactions": 0,
+      "police_responses": 0,
+      "failed": 0
+    }
+  }
+}

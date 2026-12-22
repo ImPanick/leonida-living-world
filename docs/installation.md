@@ -16,7 +16,7 @@ python3 -m venv .venv
 On Windows use `.venv\Scripts\python.exe` and
 `.venv\Scripts\living-world.exe`. Building a package needs pip and setuptools
 77+; build isolation may download packaging tools. Runtime uses only the Python
-standard library. For an offline build with packaging tools already installed:
+standard library, including SQLite support (`sqlite3`). For an offline build with packaging tools already installed:
 
 ```sh
 python3 -m pip wheel --no-build-isolation --no-deps --wheel-dir /tmp/living-world-wheels .
@@ -31,6 +31,11 @@ To update, keep your own scenario/configuration/report files outside the source
 tree, extract a fresh release, and repeat installation in the same virtual
 environment. No automatic migration is needed: state is session-only and schema
 version 1 is checked explicitly. Unsupported input versions fail before output.
+
+Version 0.2 preserves the v1 manual-scenario commands and adds a separate v2
+`world` command. A 0.1-to-0.2 package upgrade uses the same installation flow;
+there is no native save or NPC-state migration. Standalone SQLite journals use
+their own schema v1 and refuse unknown schemas instead of modifying them.
 
 Uninstall with `.venv/bin/python -m pip uninstall leonida-living-world`, or remove
 the disposable virtual environment. Direct-source use needs no uninstall: remove

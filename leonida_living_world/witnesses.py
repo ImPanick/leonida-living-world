@@ -11,6 +11,8 @@ def observe(event: Event, actors: dict[str, Actor], at_ms: int, delay_ms: int, l
     for witness in sorted(actors.values(), key=lambda a: a.ref):
         if witness.ref == subject.ref or not witness.eligible:
             continue
+        if event.details.get("offense") == "fictional_deal" and witness.ref == event.target:
+            continue  # The consenting fictional counterpart is not its own victim/report source.
         checks += 1
         dist = distance_squared(witness, subject)
         if visible(witness, subject, event.details["occluded_from"]):

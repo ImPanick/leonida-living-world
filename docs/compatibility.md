@@ -8,6 +8,8 @@
 | Native GTA VI, any build/platform | No adapter, loader, entry point or compatibility claim |
 | Online play | Unsupported; context blocks all work |
 | Other mods | No integration or conflict certification; independently namespaced package |
+| Standalone fictional inventory | Atomic SQLite simulation, existing synthetic bags only |
+| Native stash/reward operation | Unavailable; no documented supported interface supplied |
 
 There is no game discovery, injection, binary patching, native identifier table,
 proprietary interface, external runner, DRM/anti-cheat operation, or game asset.
@@ -33,3 +35,15 @@ Original Python, fixture facts, dialogue and schematic geometry are MIT licensed
 No third-party data/media is bundled. Package build tools are separate from
 runtime dependencies. User-supplied scenarios are local JSON and must not contain
 assets or code they lack permission to redistribute.
+
+Rockstar retains ownership of its assets. All district labels, categories,
+dialogue, tokens and coordinates here are independently authored schematic
+fiction. No native map, location/faction identifier, inventory item identifier or
+game asset is implied by a simulation label. A simulated completed encounter is
+not a native completion receipt and cannot authorize a real game reward.
+
+`NativeUnavailable` always refuses. A future bridge must prove a documented,
+legitimate interface that can atomically verify completion and transfer existing
+items into the verified existing player's stash. An interface offering only
+separate non-atomic remove/add calls is insufficient. Unknown capabilities remain
+disabled; there is no fallback to game-file edits or guessed calls.

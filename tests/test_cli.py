@@ -39,7 +39,7 @@ class EntryPointTests(unittest.TestCase):
         self.assertFalse(any(report["features"].values()))
 
     def test_field_cards_are_unfilled_and_never_claim_native_observation(self):
-        for name in ("greetings", "sidewalk", "collision", "witnesses", "protection"):
+        for name in ("greetings", "sidewalk", "collision", "witnesses", "protection", "ambient", "robbery", "stash"):
             result = cli("field-card", "--case", name)
             self.assertEqual(result.returncode, 0, result.stderr)
             card = json.loads(result.stdout)

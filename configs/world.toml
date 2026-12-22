@@ -1,0 +1,21 @@
+# All opt-ins apply only to the standalone simulation.
+[features]
+social = true
+sidewalks = true
+traffic = true
+aftermath = true
+witnesses = true
+police = true
+ambient = true
+crime_events = true
+inventory = true
+victim_behavior = true
+
+[world]
+max_active = 8
+max_per_district = 4
+max_history = 128
+max_seen_frames = 128
+replay_ttl_ms = 30000
+interval_ms = 1000
+actor_cooldown_ms = 15000

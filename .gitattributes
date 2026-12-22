@@ -3,3 +3,7 @@
 *.private.* export-ignore
 *.zip export-ignore
 *.tar.gz export-ignore
+*.sqlite3 export-ignore
+*.sqlite3-journal export-ignore
+*.sqlite3-wal export-ignore
+*.sqlite3-shm export-ignore

@@ -1,0 +1,25 @@
+{
+  "schema_version": 2,
+  "name": "lost_property_return",
+  "seed": 17,
+  "context": {"session_id": "property-scene", "save_slot": "synthetic-slot", "mode": "standalone"},
+  "environment": {"district": "quiet_court", "density": 100},
+  "districts": [{"id": "quiet_court", "revision": 1, "label": "Quiet Court (fictional)", "activity": 10000, "weights": {"lost_property": 100}}],
+  "actors": [
+    {"ref": "helper@1", "role": "npc", "x_mm": 0},
+    {"ref": "owner@1", "role": "npc", "x_mm": 1000}
+  ],
+  "intentions": [
+    {"actor": "helper@1", "district": "quiet_court", "archetype": "helpful", "willingness": 100},
+    {"actor": "owner@1", "district": "quiet_court", "archetype": "private", "willingness": 1, "pocket": "owner_pocket", "property_bag": "found_property"}
+  ],
+  "bags": [
+    {"id": "owner_pocket", "owner": "owner@1", "kind": "pocket", "capacity": 10, "items": {}},
+    {"id": "found_property", "owner": "owner@1", "kind": "lost_property", "capacity": 10, "items": {"keepsake": 1}}
+  ],
+  "frames": [{"id": "found", "at_ms": 0}, {"id": "returned", "at_ms": 4000}],
+  "expectations": {
+    "summary": {"started": 1, "completed": 1, "transactions": 1, "police_responses": 0},
+    "bags": {"owner_pocket": {"keepsake": 1}, "found_property": {"keepsake": 0}}
+  }
+}

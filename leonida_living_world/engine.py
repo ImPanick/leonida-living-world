@@ -281,6 +281,10 @@ class Engine:
                             event.details.get("offense"), event.details["injury"],
                             police_state="pending" if event.kind == "crime" else "not_applicable")
         self.incidents[incident.id] = incident
+        if event.kind == "crime" and self.config.features.victim_behavior and incident.offense != "fictional_deal":
+            self._emit("victim_response", event.target, incident_id=incident.id,
+                       action="seek_assistance" if incident.offense in {"assault", "mugging", "robbery"} else "report_loss",
+                       abstract_only=True)
         if event.kind == "collision":
             action = "check_for_injury" if incident.injury or event.details["impact_mm_s"] > 5000 else "exchange_details"
             self._emit(action, event.target, event.actor, incident.id, nonviolent=True)
@@ -372,7 +376,7 @@ class Engine:
                 self.reasons.add("no_eligible_local_officer")
                 continue
             action = "investigate_location" if target is None else (
-                "separate_and_investigate" if incident.offense in {"assault", "dangerous_driving"} else "contact_and_investigate")
+                "separate_and_investigate" if incident.offense in {"assault", "dangerous_driving", "mugging", "robbery"} else "contact_and_investigate")
             if self._emit("police_response", officer.ref, target, incident.id, action=action,
                           offense=incident.offense, x_mm=incident.location[0], y_mm=incident.location[1],
                           duration_ms=self.config.timing.response_duration_ms, basis="identified_sight" if target else "location_report"):

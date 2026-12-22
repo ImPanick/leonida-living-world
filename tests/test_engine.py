@@ -229,7 +229,7 @@ class EngineTests(unittest.TestCase):
 
     def test_police_response_is_identical_for_npc_and_player_offender(self):
         swapped = [replace(a, role="player" if a.ref == "a@1" else "npc") if a.ref in {"a@1", "b@1"} else a for a in ACTORS]
-        for offense in ("assault", "theft", "vandalism", "dangerous_driving"):
+        for offense in ("assault", "theft", "vandalism", "dangerous_driving", "fictional_deal", "mugging", "robbery"):
             records = []
             for actors in (ACTORS, swapped):
                 engine = Engine(ALL)

@@ -27,6 +27,21 @@ CASES = {
         "action": "Interrupt each scene with protected actors, mission/menu/load/slot and time changes.",
         "acceptance": ["No leaked tasks, native save edits or deferred actions through unsafe context."],
     },
+    "ambient": {
+        "id": "F06", "actions_ms": [],
+        "action": "Compare supplied district weights at controlled density/time/weather; record independent actor intentions and caps.",
+        "acceptance": ["Distinct quiet-area mixtures; no protected participation, catch-up burst or duplicate actor reservations."],
+    },
+    "robbery": {
+        "id": "F07", "actions_ms": [],
+        "action": "In a fictional simulation compare ignore, voluntary help and secondary robbery followed by restitution.",
+        "acceptance": ["Original and secondary offenders stay distinct; helping creates no crime, minted reward or forced combat."],
+    },
+    "stash": {
+        "id": "F08", "actions_ms": [],
+        "action": "Compare verified standalone transfers through retry, capacity, revision conflict, cancellation, reopen and restitution.",
+        "acceptance": ["Conservation, existing stash only, one operation per completion, native capability unavailable."],
+    },
 }
 
 

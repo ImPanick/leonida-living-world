@@ -13,12 +13,20 @@ class Features:
     aftermath: bool = False
     witnesses: bool = False
     police: bool = False
+    ambient: bool = False
+    crime_events: bool = False
+    inventory: bool = False
+    victim_behavior: bool = False
 
     def __post_init__(self):
         if any(type(getattr(self, f.name)) is not bool for f in fields(self)):
             raise ValueError("feature switches must be booleans")
         if self.police and not self.witnesses:
             raise ValueError("police requires the witnesses module")
+        if self.crime_events and not (self.ambient and self.witnesses):
+            raise ValueError("ambient crime_events requires ambient and witnesses")
+        if self.inventory and not self.ambient:
+            raise ValueError("inventory requires ambient")
 
 
 @dataclass(frozen=True, slots=True)
@@ -64,21 +72,47 @@ class Timing:
 
 
 @dataclass(frozen=True, slots=True)
+class WorldLimits:
+    max_active: int = 8
+    max_per_district: int = 4
+    max_history: int = 128
+    max_seen_frames: int = 128
+    replay_ttl_ms: int = 30000
+    interval_ms: int = 1000
+    actor_cooldown_ms: int = 15000
+
+    def __post_init__(self):
+        for name, ceiling in (("max_active", 8), ("max_per_district", 4), ("max_history", 128), ("max_seen_frames", 128)):
+            value = getattr(self, name)
+            if type(value) is not int or not 1 <= value <= ceiling:
+                raise ValueError(f"{name} must be an integer in 1..{ceiling}")
+        if type(self.interval_ms) is not int or not 250 <= self.interval_ms <= 60000:
+            raise ValueError("world interval must be 250..60000 ms")
+        if type(self.actor_cooldown_ms) is not int or not self.interval_ms <= self.actor_cooldown_ms <= 120000:
+            raise ValueError("actor cooldown must cover the interval and be <=120000 ms")
+        if type(self.replay_ttl_ms) is not int or not self.interval_ms <= self.replay_ttl_ms <= 120000:
+            raise ValueError("world replay TTL must cover the interval and be <=120000 ms")
+
+
+@dataclass(frozen=True, slots=True)
 class Config:
     features: Features = Features()
     limits: Limits = Limits()
     timing: Timing = Timing()
+    world: WorldLimits = WorldLimits()
 
     def __post_init__(self):
         if not isinstance(self.features, Features) or not isinstance(self.limits, Limits) or not isinstance(self.timing, Timing):
             raise ValueError("Config requires validated Features, Limits and Timing")
+        if not isinstance(self.world, WorldLimits):
+            raise ValueError("Config requires validated WorldLimits")
 
     @classmethod
     def from_dict(cls, data: dict):
-        if not isinstance(data, dict) or set(data) - {"features", "limits", "timing"}:
+        if not isinstance(data, dict) or set(data) - {"features", "limits", "timing", "world"}:
             raise ValueError("unknown configuration section")
         values = {}
-        for name, kind in (("features", Features), ("limits", Limits), ("timing", Timing)):
+        for name, kind in (("features", Features), ("limits", Limits), ("timing", Timing), ("world", WorldLimits)):
             raw = data.get(name, {})
             if not isinstance(raw, dict) or set(raw) - {f.name for f in fields(kind)}:
                 raise ValueError(f"unknown {name} setting")

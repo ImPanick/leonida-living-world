@@ -1,4 +1,4 @@
-# Explicit opt-in to all six standalone modules. Default Config enables none.
+# Original six rule modules. Ambient scheduling/inventory remain off here.
 [features]
 social = true
 sidewalks = true
