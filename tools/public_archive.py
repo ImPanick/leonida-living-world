@@ -11,7 +11,7 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "pyproject.toml"}
+ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "pyproject.toml", "MANIFEST.in"}
 DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools"}
 EXTENSIONS = {".py", ".md", ".json", ".toml"}
 # Split so the guard itself does not contain a private-document sentinel.

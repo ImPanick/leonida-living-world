@@ -1,0 +1,19 @@
+# Explicit opt-in to all six standalone modules. Default Config enables none.
+[features]
+social = true
+sidewalks = true
+traffic = true
+aftermath = true
+witnesses = true
+police = true
+
+# Capacity settings may only reduce the hard ceilings below.
+[limits]
+max_actors = 64
+max_events = 4096
+max_incidents = 64
+max_pairs = 128
+max_seen_events = 512
+max_witnesses = 8
+max_effects = 16
+max_active_responses = 4

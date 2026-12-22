@@ -1,0 +1,21 @@
+{
+  "schema_version": 1,
+  "name": "fender_bender_responsibility",
+  "context": {"session_id": "synthetic-collisions", "save_slot": "synthetic-slot", "mode": "standalone"},
+  "actors": [
+    {"ref": "driver@1", "role": "npc", "x_mm": 0, "y_mm": 0},
+    {"ref": "visitor@1", "role": "player", "x_mm": 1000, "y_mm": 0, "facing": "west"}
+  ],
+  "frames": [
+    {"at_ms": 0, "event": {"id": "rear1", "kind": "collision", "actor": "driver@1", "target": "visitor@1", "incident_id": "rear", "details": {"contact": "rear_end", "evidence_complete": true, "rear_actor": "actor", "impact_mm_s": 1800}}},
+    {"at_ms": 5000, "event": {"id": "greet1", "kind": "greeting", "actor": "driver@1", "target": "visitor@1"}},
+    {"at_ms": 6000, "event": {"id": "apology1", "kind": "aftermath", "actor": "driver@1", "target": "visitor@1", "incident_id": "rear", "details": {"action": "apologize"}}},
+    {"at_ms": 10000, "event": {"id": "greet2", "kind": "greeting", "actor": "driver@1", "target": "visitor@1"}},
+    {"at_ms": 15000, "event": {"id": "shared1", "kind": "collision", "actor": "driver@1", "target": "visitor@1", "incident_id": "shared", "details": {"contact": "crossing", "evidence_complete": true, "actor_breach": true, "target_breach": true, "impact_mm_s": 1000}}},
+    {"at_ms": 20000, "event": {"id": "unknown1", "kind": "collision", "actor": "driver@1", "target": "visitor@1", "incident_id": "unknown", "details": {"contact": "unclear", "evidence_complete": false, "impact_mm_s": 1000}}}
+  ],
+  "expectations": {
+    "reference": {"effects": 0},
+    "candidate": {"frames": 6, "effects": 9, "dialogue_responses": 2, "witness_reports": 0, "police_responses": 0, "aggressive_effects": 0}
+  }
+}

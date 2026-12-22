@@ -1,0 +1,72 @@
+# Configuration
+
+Pass `--config path/to/settings.toml` to `run` or `compare`. Omitting it leaves
+every module off. Unknown settings, booleans represented as numbers, invalid
+dependencies, and values outside bounds are errors. Configuration is read once
+per run and is limited to 64 KiB. There is no remote configuration.
+
+```toml
+[features]
+social = true
+sidewalks = true
+traffic = true
+aftermath = true
+witnesses = true
+police = true
+```
+
+| Switch | Enabled behavior | Requirement |
+| --- | --- | --- |
+| social | Greeting/dialogue responses, cooldown, recent context | None |
+| sidewalks | Wait, ask for space, supplied safe detour | None |
+| traffic | Collision responsibility and nonviolent safety/exchange | None |
+| aftermath | Bystander concern/aid and participant aftermath actions | An existing traffic or crime incident for participant actions |
+| witnesses | Sight/hearing observations and crime reports | None |
+| police | One finite existing-officer response per reported crime | `witnesses = true` |
+
+Features are independent except the explicit police dependency. For example,
+traffic works without witnesses, and witnesses can produce reports with police
+off. Aftermath never changes whether evidence is retained. A collision is not
+automatically classified as an offense.
+
+Capacity settings can only reduce these default hard ceilings:
+
+| `[limits]` setting | Default and maximum |
+| --- | ---: |
+| max_actors | 64 |
+| max_events (frames per scenario) | 4096 |
+| max_incidents | 64 |
+| max_pairs | 128 |
+| max_seen_events | 512 |
+| max_witnesses (per incident) | 8 |
+| max_effects (per step) | 16 |
+| max_active_responses | 4 |
+
+Every capacity must be an integer at least 1. Oversized snapshots block and clear
+the session. Other exhausted memory budgets refuse new work with a reason code;
+they do not evict history to make an interaction more aggressive. Even when
+replay memory refuses new input, existing report/response lifetimes are serviced.
+A witness cap
+keeps the strongest/closest observations and reports `witness_budget`. Effect
+capacity preserves report/dispatch state only for effects actually emitted.
+
+| `[timing]` setting | Default, milliseconds |
+| --- | ---: |
+| social_cooldown_ms | 5000 |
+| pair_window_ms | 30000 |
+| memory_ttl_ms | 120000 |
+| report_delay_ms | 1500 |
+| report_expiry_ms | 15000 |
+| response_duration_ms | 4000 |
+| officer_cooldown_ms | 10000 |
+| time_jump_ms | 30000 |
+
+Each timing is an integer from 1 through 600000. Report delay must precede report
+expiry; memory TTL must exceed expiry plus response duration, and the social
+window must fit within TTL. Officer cooldown starts when the response completes.
+A gap strictly greater than `time_jump_ms` clears old work rather than simulating
+missed frames. Configure this threshold deliberately for sparse scenarios.
+
+Positions are integer millimetres and timestamps integer milliseconds. Geometric
+and responsibility policy constants are described in [Rules](rules.md), rather
+than exposed as arbitrary aggression settings.

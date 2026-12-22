@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "name": "protected_scene",
+  "context": {"session_id": "synthetic-protection", "save_slot": "synthetic-slot", "mode": "standalone"},
+  "actors": [
+    {"ref": "visitor@1", "role": "player"},
+    {"ref": "quest_actor@1", "role": "npc", "protected": true}
+  ],
+  "frames": [
+    {"at_ms": 0, "event": {"id": "guard1", "kind": "greeting", "actor": "visitor@1", "target": "quest_actor@1"}},
+    {"at_ms": 1000, "context": {"session_id": "synthetic-protection", "save_slot": "synthetic-slot", "mode": "online"}, "event": {"id": "guard2", "kind": "advance"}}
+  ],
+  "expectations": {
+    "reference": {"effects": 0, "blocked_steps": 2},
+    "candidate": {"effects": 0, "blocked_steps": 2, "police_responses": 0}
+  }
+}

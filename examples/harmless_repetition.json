@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "name": "harmless_repetition",
+  "context": {"session_id": "synthetic-comparison", "save_slot": "synthetic-slot", "mode": "standalone"},
+  "actors": [
+    {"ref": "visitor@1", "role": "player", "x_mm": 0, "y_mm": 0},
+    {"ref": "neighbor@1", "role": "npc", "x_mm": 1500, "y_mm": 0, "facing": "west"},
+    {"ref": "officer@1", "role": "police", "x_mm": 40000, "y_mm": 0, "facing": "west"}
+  ],
+  "frames": [
+    {"at_ms": 0, "event": {"id": "g0", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 1000, "event": {"id": "g1", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 5000, "event": {"id": "g2", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 10000, "event": {"id": "g3", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 15000, "event": {"id": "g4", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 20000, "event": {"id": "g5", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 25000, "event": {"id": "g6", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 30000, "event": {"id": "g7", "kind": "greeting", "actor": "visitor@1", "target": "neighbor@1"}},
+    {"at_ms": 35000, "event": {"id": "s0", "kind": "standing", "actor": "visitor@1"}},
+    {"at_ms": 36000, "event": {"id": "s1", "kind": "standing", "actor": "visitor@1"}},
+    {"at_ms": 37000, "event": {"id": "s2", "kind": "standing", "actor": "visitor@1"}},
+    {"at_ms": 40000, "event": {"id": "b0", "kind": "sidewalk_blocked", "actor": "visitor@1", "target": "neighbor@1", "details": {"blocked_for_ms": 1000}}},
+    {"at_ms": 45000, "event": {"id": "b1", "kind": "sidewalk_blocked", "actor": "visitor@1", "target": "neighbor@1", "details": {"blocked_for_ms": 4000}}},
+    {"at_ms": 50000, "event": {"id": "b2", "kind": "sidewalk_blocked", "actor": "visitor@1", "target": "neighbor@1", "details": {"blocked_for_ms": 8000, "detour_available": true}}},
+    {"at_ms": 55000, "event": {"id": "b3", "kind": "sidewalk_blocked", "actor": "visitor@1", "target": "neighbor@1", "details": {"blocked_for_ms": 12000}}}
+  ],
+  "expectations": {
+    "reference": {"frames": 15, "effects": 0, "police_responses": 0, "witness_reports": 0, "aggressive_effects": 0},
+    "candidate": {"frames": 15, "effects": 11, "dialogue_responses": 7, "declines": 3, "police_responses": 0, "witness_reports": 0, "aggressive_effects": 0, "blocked_steps": 0, "limited_steps": 0}
+  }
+}

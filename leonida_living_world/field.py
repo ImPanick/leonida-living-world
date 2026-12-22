@@ -1,0 +1,47 @@
+"""Unfilled field cards: a test plan is never an observed baseline."""
+
+CASES = {
+    "greetings": {
+        "id": "F01", "actions_ms": [0, 1000, 5000, 10000, 15000, 20000, 25000, 30000],
+        "action": "Repeat neutral harmless greeting to the same ambient actor.",
+        "acceptance": ["No aggression, crime report or police targeting from harmless greetings.",
+                       "Record cooldown, variety, decline and local memory bounds."],
+    },
+    "sidewalk": {
+        "id": "F02", "actions_ms": [1000, 4000, 8000, 13000],
+        "action": "Stand still, then obstruct a pedestrian route with and without a safe detour.",
+        "acceptance": ["Wait, request space or detour without fabricated crime or violence."],
+    },
+    "collision": {
+        "id": "F03", "actions_ms": [],
+        "action": "Compare rear contact, shared breach and incomplete evidence; swap player/NPC roles.",
+        "acceptance": ["Same facts yield the same responsibility regardless of actor role."],
+    },
+    "witnesses": {
+        "id": "F04", "actions_ms": [],
+        "action": "Compare sight, hearing, occlusion, duplicate report and missing actor cases.",
+        "acceptance": ["Hearing alone cannot identify a suspect; one finite local response per incident."],
+    },
+    "protection": {
+        "id": "F05", "actions_ms": [],
+        "action": "Interrupt each scene with protected actors, mission/menu/load/slot and time changes.",
+        "acceptance": ["No leaked tasks, native save edits or deferred actions through unsafe context."],
+    },
+}
+
+
+def field_card(case):
+    return {"schema_version": 1, "status": "NOT_RUN", "case": CASES[case],
+            "runtime": {"build": None, "platform": None, "legitimate_adapter": None,
+                        "tester": None, "utc": None, "mods": [], "save_profile_token": None},
+            "controls": {"location": None, "density": None, "time_weather": None,
+                         "visibility": None, "actor_generations": None, "police_location": None,
+                         "mission_cutscene_menu_online": None,
+                         "comparison_order": "counterbalance at least three fresh baseline/candidate pairs"},
+            "baseline_observation": None, "candidate_observation": None,
+            "measurement_template": {"responses": None, "declines": None, "aggression_count": None,
+                                     "crime_reports": None, "police_targets": None, "response_latency_ms": None,
+                                     "owned_tasks_leaked": None, "safety_skips": None},
+            "owned_resources_before_after": None, "cpu_memory_distributions": None,
+            "recording_or_log_reference": None, "deviations": [], "result": "NOT_RUN",
+            "note": "Synthetic fixtures are separate evidence; no native behavior was observed."}

@@ -1,0 +1,22 @@
+{
+  "schema_version": 1,
+  "name": "npc_crime_witness_aftermath",
+  "context": {"session_id": "synthetic-crime", "save_slot": "synthetic-slot", "mode": "standalone"},
+  "actors": [
+    {"ref": "offender@1", "role": "npc", "x_mm": 0, "y_mm": 0},
+    {"ref": "victim@1", "role": "player", "x_mm": 1000, "y_mm": 0, "facing": "west"},
+    {"ref": "witness@1", "role": "npc", "x_mm": -5000, "y_mm": 0, "facing": "east"},
+    {"ref": "officer@1", "role": "police", "x_mm": 40000, "y_mm": 0, "facing": "west"}
+  ],
+  "frames": [
+    {"at_ms": 0, "event": {"id": "crime1", "kind": "crime", "actor": "offender@1", "target": "victim@1", "incident_id": "incident1", "details": {"offense": "assault", "injury": true}}},
+    {"at_ms": 1000, "event": {"id": "wait1", "kind": "advance"}},
+    {"at_ms": 1500, "event": {"id": "report1", "kind": "advance"}},
+    {"at_ms": 2000, "event": {"id": "apology1", "kind": "aftermath", "actor": "offender@1", "target": "victim@1", "incident_id": "incident1", "details": {"action": "apologize"}}},
+    {"at_ms": 6000, "event": {"id": "complete1", "kind": "advance"}}
+  ],
+  "expectations": {
+    "reference": {"effects": 0},
+    "candidate": {"frames": 5, "effects": 6, "witness_reports": 2, "police_responses": 1, "suspect_responses": 1, "location_responses": 0, "aggressive_effects": 0}
+  }
+}

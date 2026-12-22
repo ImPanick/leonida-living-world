@@ -1,0 +1,46 @@
+# Contributing and source export
+
+Use original code, text and synthetic facts only. Keep the module CLI usable
+without a game, network or external runtime packages. Add domain tests for a
+changed rule or lifecycle invariant. Do not infer native support from a fixture.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 -m leonida_living_world compare examples/harmless_repetition.json --config configs/demo.toml --check
+```
+
+Local Git is needed for release/privacy tests. They create disposable repositories
+and exercise real commits/hooks and archives. Domain/CLI tests use the standard
+library. The optional benchmark is `python3 tests/benchmark.py`; its measurements
+describe the host and fixture only, with memory instrumentation identified.
+
+In a Git checkout, enable the supplied private-source guard:
+
+```sh
+chmod +x .githooks/pre-commit
+git config core.hooksPath .githooks
+python3 tools/public_archive.py check-index
+```
+
+Private local planning and runtime records belong in the ignored `.development/`
+directory. Never force-add them, put them in public documentation, or manually
+archive the whole working directory. The hook rejects private/hidden paths,
+renamed private-document markers, symlinks/submodules and unapproved file types.
+Ignore/export-ignore rules and source-package pruning provide additional guards.
+Hooks can be disabled deliberately, so use the supported export command as well.
+
+After reviewing and committing public changes, export a new ZIP outside the
+repository:
+
+```sh
+python3 tools/public_archive.py export /tmp/living-world-public-source.zip
+```
+
+The exporter audits committed blobs and the index, requires a clean public tree,
+and writes only allowlisted source/configuration/documentation/tests. It refuses
+existing output paths and has deterministic member order, timestamps and modes.
+It excludes Git metadata, private records, caches, wheels and working files.
+Extracted ZIPs contain no repository metadata; initialize a fresh Git repository
+and enable the hook if developing from an archive. The chmod step restores the
+POSIX executable bit when an extractor did not preserve it. No command publishes
+to GitHub.
