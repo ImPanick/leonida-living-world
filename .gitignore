@@ -1,0 +1,16 @@
+# Private plans, runtime records, backups and local work never belong in source.
+.development/
+**/.development/
+*.private.*
+*.zip
+*.tar
+*.tar.gz
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+build/
+dist/
+.coverage
+.pytest_cache/
+.DS_Store

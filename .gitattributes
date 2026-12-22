@@ -1,0 +1,5 @@
+.development export-ignore
+**/.development export-ignore
+*.private.* export-ignore
+*.zip export-ignore
+*.tar.gz export-ignore
