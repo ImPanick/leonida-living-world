@@ -4,19 +4,54 @@ from __future__ import annotations
 
 import argparse
 import io
+import re
 from pathlib import Path, PurePosixPath
 import subprocess
 import sys
 import zipfile
+from xml.etree import ElementTree
 
 
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "NOTICE.md", "pyproject.toml", "MANIFEST.in"}
 DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools", "native"}
 WORKFLOWS = {".github/workflows/ci.yml"}
+SVG_ASSETS = {"assets/banner.svg", "assets/status-build.svg", "assets/status-checks.svg",
+              "assets/status-runtime.svg", "assets/status-hook.svg"}
 EXTENSIONS = {".py", ".md", ".json", ".toml", ".cpp", ".hpp", ".h"}
 # Split so the guard itself does not contain a private-document sentinel.
 PRIVATE_SENTINEL = b"LEONIDA_" + b"PRIVATE_DEVELOPMENT"
+
+
+def validate_svg(content: bytes) -> None:
+    """Only reviewed passive vector primitives and local fragment references."""
+    if len(content) > 131072 or any(marker in content.upper() for marker in (b"<!DOCTYPE", b"<!ENTITY", b"<?")):
+        raise ValueError("SVG must be small, passive and self-contained")
+    try:
+        root = ElementTree.fromstring(content)
+    except ElementTree.ParseError as error:
+        raise ValueError("invalid SVG source") from error
+    namespace = "{http://www.w3.org/2000/svg}"
+    allowed = {"svg", "defs", "linearGradient", "radialGradient", "stop", "clipPath", "g", "path",
+               "rect", "circle", "ellipse", "line", "polyline", "polygon", "text", "tspan", "title", "desc", "use"}
+    if root.tag != namespace + "svg":
+        raise ValueError("asset must be an SVG document")
+    identifiers = {node.attrib["id"] for node in root.iter() if "id" in node.attrib}
+    for node in root.iter():
+        if not node.tag.startswith(namespace) or node.tag[len(namespace):] not in allowed:
+            raise ValueError("active or unsupported SVG element")
+        for key, value in node.attrib.items():
+            attribute = key.rsplit("}", 1)[-1].lower()
+            if key.startswith("{") or attribute in {"base", "src"}:
+                raise ValueError("SVG resource bases and namespaced attributes are not allowed")
+            if attribute.startswith("on") or attribute == "style":
+                raise ValueError("SVG scripts and inline CSS are not allowed")
+            if attribute == "href" and (not value.startswith("#") or value[1:] not in identifiers):
+                raise ValueError("SVG references must use an existing local fragment")
+            for reference in re.findall(r"url\(\s*([^)]+)\)", value, re.IGNORECASE):
+                reference = reference.strip(" \t\r\n\"'")
+                if not reference.startswith("#") or reference[1:] not in identifiers:
+                    raise ValueError("external SVG paint/resource reference")
 
 
 def git(*args: str, root: Path = ROOT) -> bytes:
@@ -29,7 +64,7 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
         raise ValueError(f"unsafe source path: {name}")
     if mode not in {"100644", "100755"}:
         raise ValueError(f"symlinks and submodules cannot be exported: {name}")
-    if name not in ROOT_FILES | WORKFLOWS:
+    if name not in ROOT_FILES | WORKFLOWS | SVG_ASSETS:
         if len(path.parts) < 2 or path.parts[0] not in DIRECTORIES:
             raise ValueError(f"source path is outside public allowlist: {name}")
         if any(p.startswith(".") for p in path.parts[1:]) or ".private." in name.lower():
@@ -40,6 +75,8 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
             raise ValueError(f"native source must be in native/: {name}")
     if PRIVATE_SENTINEL in content:
         raise ValueError(f"private-document marker in public source: {name}")
+    if name in SVG_ASSETS:
+        validate_svg(content)
 
 
 def entries(*, index: bool, root: Path = ROOT) -> list[tuple[str, str, bytes]]:

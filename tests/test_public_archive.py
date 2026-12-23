@@ -116,6 +116,27 @@ class SourceGuardTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_entry(path, "100644", b"local data")
 
+    def test_reviewed_svg_assets_are_passive_and_self_contained(self):
+        svg = b'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10"/></svg>'
+        validate_entry("assets/banner.svg", "100644", svg)
+        for path in ("assets/unreviewed.svg", "docs/banner.svg", "assets/banner.png"):
+            with self.assertRaises(ValueError):
+                validate_entry(path, "100644", svg)
+        for payload in (
+            b'<script>alert(1)</script>', b'<image href="data:image/png;base64,AAAA"/>',
+            b'<use href="https://example.invalid/remote.svg#item"/>', b'<g onload="alert(1)"/>',
+            b'<style>@font-face{src:url(https://example.invalid/font)}</style>',
+            b'<foreignObject/>', b'<rect fill="url(https://example.invalid/image)"/>',
+            b'<g xml:base="https://example.invalid/"/>',
+            b'<rect style="fill:red"/>', b'<use href="#missing"/>'):
+            with self.subTest(payload=payload), self.assertRaises(ValueError):
+                validate_entry("assets/banner.svg", "100644", b'<svg xmlns="http://www.w3.org/2000/svg">' + payload + b'</svg>')
+        for payload in (b'<!DOCTYPE svg><svg/>', b'<?xml-stylesheet href="https://example.invalid"?><svg/>', b'<svg'):
+            with self.assertRaises(ValueError):
+                validate_entry("assets/banner.svg", "100644", payload)
+        for name in ("banner.svg", "status-build.svg", "status-checks.svg", "status-runtime.svg", "status-hook.svg"):
+            validate_entry("assets/" + name, "100644", (ROOT / "assets" / name).read_bytes())
+
 
 if __name__ == "__main__":
     unittest.main()

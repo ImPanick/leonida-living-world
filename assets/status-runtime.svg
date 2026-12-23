@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="160" height="26" viewBox="0 0 160 26" role="img" aria-labelledby="title">
+  <title id="title">Live runner compatibility unverified</title>
+  <!-- Original placard by ImPanick. MIT license. -->
+  <rect x="0.5" y="0.5" width="159" height="25" rx="6" fill="#101b30" stroke="#4b5b78"/>
+  <circle cx="10" cy="13" r="2.5" fill="#f4b391"/>
+  <text x="19" y="17.2" fill="#f4b391" font-family="system-ui, sans-serif" font-size="11" font-weight="650">RUNNER: UNVERIFIED</text>
+</svg>

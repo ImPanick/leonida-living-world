@@ -1,4 +1,6 @@
-# Leonida Living World
+![Leonida Living World — original dusk city block, NPC groups and street lights; NPCs live, you choose when to step in](assets/banner.svg)
+
+![Experimental source build](assets/status-build.svg) [![Offline CI checks](assets/status-checks.svg)](https://github.com/ImPanick/leonida-living-world/actions/workflows/ci.yml) [![Live runner compatibility unverified](assets/status-runtime.svg)](docs/compatibility.md) [![ViceHook targets 0.16.0 or 0.31.0; not live tested](assets/status-hook.svg)](docs/installation.md)
 
 ## What is it?
 
@@ -23,4 +25,4 @@ A livelier Leonida where NPCs have their own lives—and you decide whether to w
 
 ## How to install it?
 
-[Build the add-on](docs/installation.md) for ViceHook **0.16.0 or 0.31.0**. With the game closed, copy `LeonidaLivingWorld.asi` beside your existing `ViceHook.dll` and menu host; restart to load. To uninstall, close the game and remove that `.asi`. Runtime validation is pending. [Compatibility](docs/compatibility.md).
+**Source-build installation:** [build the add-on](docs/installation.md) for ViceHook **0.16.0 or 0.31.0**. With the game closed, copy `LeonidaLivingWorld.asi` into your **existing ViceHook mods directory**, beside `ViceHook.dll` and the menu host; restart to load. To uninstall, close the game and remove that `.asi`. Runtime validation is pending. [Compatibility](docs/compatibility.md).

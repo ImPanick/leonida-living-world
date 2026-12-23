@@ -2,6 +2,10 @@
 
 ## Build the experimental add-on
 
+Installation currently uses a **source build**. There is no public binary release,
+and the CI workflow runs checks without publishing an installable artifact.
+Its compile job is not a download/install route.
+
 The documented build path is Linux with Python 3.11+, `g++`, and Zig 0.13.0.
 Create a virtual environment in a fresh source checkout, then run:
 
@@ -25,7 +29,9 @@ building against different signatures. Output: `build/native/LeonidaLivingWorld.
 With an authorized offline story installation already configured for ViceHook
 0.16.0 or 0.31.0 and a compatible menu host, close the game and copy **only** this `.asi`
 beside the existing `ViceHook.dll` in that installation's mods directory. This
-placement follows the upstream [manual plugin installation contract](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/docs/INSTALL.md).
+destination is `<your active ViceHook mods directory>/LeonidaLivingWorld.asi`:
+the directory already containing the `ViceHook.dll` and menu host you actually
+load. It is not a universal game-root path. This placement follows the upstream [manual plugin installation contract](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/docs/INSTALL.md).
 No script here discovers a game directory or installs dependencies into one.
 Restart, press PageUp, enable offline story social encounters, and close the menu.
 PageDown requests a nearby greeting. Menu toggles control greetings, ambient
