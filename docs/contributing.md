@@ -44,3 +44,26 @@ Extracted ZIPs contain no repository metadata; initialize a fresh Git repository
 and enable the hook if developing from an archive. The chmod step restores the
 POSIX executable bit when an extractor did not preserve it. No command publishes
 to GitHub.
+
+## Automated checks
+
+GitHub Actions runs deterministic offline tests and public-history/archive audits
+on Linux with Python 3.11, 3.12 and 3.13. A separate Python 3.12 job bootstraps
+pinned packaging tools, then disables package indexes for wheel/sdist build,
+isolated console checks, persistent synthetic transfer retry/reopen and uninstall.
+Checkout/setup actions are pinned to full reviewed commit IDs, checkout
+credentials are not persisted, and workflow permissions are read-only.
+
+Run the same checks locally in a committed checkout:
+
+```sh
+python3 tools/ci_checks.py audit
+python3 tools/ci_checks.py test
+python3 tools/ci_checks.py extract
+python3 tools/ci_checks.py package
+```
+
+`package` requires installed setuptools/wheel. Dependency bootstrap and GitHub
+checkout/setup need network access; project tests and package lifecycle checks
+need none. Checks validate standalone behavior only. Inspect the actual workflow
+run before claiming CI passed; these checks establish no native compatibility.

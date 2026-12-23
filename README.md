@@ -1,58 +1,31 @@
 # Leonida Living World
 
-A portable, deterministic simulation of small social, pedestrian, collision,
-witness and police-response scenes. **This is standalone research software. It
-does not change GTA VI, install in a game, or establish native compatibility.**
+An offline CLI prototype for fictional NPC social life, districts, traffic,
+witnesses, police responses and conserved simulated inventory. **Standalone
+simulation only; this is not a playable mod and GTA VI compatibility is unproven.**
 
-The engine turns caller-supplied facts into inert, explainable proposals. It
-handles greeting variety and refusal, blocked sidewalks, evidence-based collision
-responsibility, local aftermath, witness reports, and finite police attention to
-NPC or player offenses under the same rules. Harmless repetition creates no crime.
-
-Version 0.2 adds revisioned fictional districts, seeded ambient scheduling,
-independent NPC goals, eleven non-crime scene types, and abstract fictional deals,
-theft, muggings and robberies. Players can ignore a robbery, voluntarily help its
-victim, or commit a separate secondary robbery. Existing fictional items move
-through an atomic standalone stash adapter; restitution preserves ownership and
-retries cannot award them twice. No rewards are minted and no combat is forced.
-
-Run from an extracted source tree with Python 3.11 or newer:
+**Install/load:** clone or extract this source, open a terminal in its directory,
+and use Python 3.11+ with SQLite support. No pip install or game loader is needed:
 
 ```sh
-python3 -m leonida_living_world compare examples/harmless_repetition.json --config configs/demo.toml --check
-python3 -m leonida_living_world run examples/npc_crime.json --config configs/demo.toml
-python3 -m leonida_living_world field-card --case greetings
+git clone https://github.com/ImPanick/leonida-living-world.git
+cd leonida-living-world
 python3 -m leonida_living_world world examples/world/robbery_secondary_and_return.json --config configs/world.toml --check
-python3 -m unittest discover -s tests -v
 ```
 
-The comparison uses a **passive synthetic harness reference**, with modules off,
-and the same inputs with modules on. It is not an observed unmodified-game
-baseline. Field cards start `NOT_RUN`; real observations must be recorded
-separately. Every simulation report marks `native_verified: false`.
+**Controls:** commands are `world` (ambient simulation), `run` (manual scenario),
+`compare` (synthetic control comparison), and `field-card` (blank test record).
+Use `--help`; `--config FILE` opts into modules and `--output NEW.json` saves a new
+report. There are no in-game keys or controller bindings. All modules default off.
 
-All modules default off. `configs/demo.toml` enables the six original rule
-modules; `configs/world.toml` explicitly enables the expanded world simulation.
-Reports print to stdout; `--output new-report.json` creates a new file and refuses
-to overwrite an existing path. No installation in a game directory is needed.
+**Uninstall:** remove the extracted folder; keep any reports you want. If you used
+the optional package install, run `python3 -m pip uninstall leonida-living-world`
+in that environment. Game files are never installed or modified.
 
-| Read next | Purpose |
-| --- | --- |
-| [Installation](docs/installation.md) | Running, optional package install, update and uninstall |
-| [User guide](docs/user-guide.md) | Fixtures, CLI, scenarios and report interpretation |
-| [Configuration](docs/configuration.md) | Independent switches, timings and hard ceilings |
-| [Rules](docs/rules.md) | Deterministic decisions, uncertainty and local memory |
-| [Compatibility](docs/compatibility.md) | Supported execution scope and protection boundaries |
-| [Field testing](docs/field-testing.md) | Controlled baseline cards and repeatable actions |
-| [Contributing](docs/contributing.md) | Checks, source export and privacy guard setup |
-| [Ambient world](docs/ambient-world.md) | Fictional profiles, actor intentions and world scenarios |
-| [Transactions](docs/transactions.md) | Conserved items, completion gates, retries and restitution |
-| [Feature support](docs/features.md) | Current behavior and execution boundaries |
+[Install details](docs/installation.md) · [User guide](docs/user-guide.md) ·
+[World/choices](docs/ambient-world.md) · [Configuration](docs/configuration.md) ·
+[Features/status](docs/features.md) · [Compatibility](docs/compatibility.md)
 
-Original MIT code, dialogue and synthetic fixtures. No game assets, external
-runtime packages, game runner, native identifiers or save-file access. This
-project operates independently of other mods.
-
-Rockstar retains full ownership of its assets, names and marks. No Rockstar
-assets, leaked code or proprietary internals are copied or bundled. MIT covers
-only this project's independently authored code, text and synthetic fixtures.
+Original code/text/fixtures: [MIT](LICENSE). Rockstar retains ownership of its
+assets, names and marks. No game assets, binaries, leaked or proprietary code are
+included. Native gameplay and native rewards are unavailable.

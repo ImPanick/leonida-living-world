@@ -13,6 +13,7 @@ import zipfile
 ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "pyproject.toml", "MANIFEST.in"}
 DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools"}
+WORKFLOWS = {".github/workflows/ci.yml"}
 EXTENSIONS = {".py", ".md", ".json", ".toml"}
 # Split so the guard itself does not contain a private-document sentinel.
 PRIVATE_SENTINEL = b"LEONIDA_" + b"PRIVATE_DEVELOPMENT"
@@ -28,7 +29,7 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
         raise ValueError(f"unsafe source path: {name}")
     if mode not in {"100644", "100755"}:
         raise ValueError(f"symlinks and submodules cannot be exported: {name}")
-    if name not in ROOT_FILES:
+    if name not in ROOT_FILES | WORKFLOWS:
         if len(path.parts) < 2 or path.parts[0] not in DIRECTORIES:
             raise ValueError(f"source path is outside public allowlist: {name}")
         if any(p.startswith(".") for p in path.parts[1:]) or ".private." in name.lower():

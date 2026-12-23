@@ -110,6 +110,12 @@ class SourceGuardTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 validate_entry(name, mode, content)
 
+    def test_only_reviewed_ci_workflow_path_is_allowed(self):
+        validate_entry(".github/workflows/ci.yml", "100644", b"name: Standalone checks\n")
+        for path in (".github/workflows/private.yml", ".github/notes.md", "docs/settings.yml"):
+            with self.assertRaises(ValueError):
+                validate_entry(path, "100644", b"local data")
+
 
 if __name__ == "__main__":
     unittest.main()
