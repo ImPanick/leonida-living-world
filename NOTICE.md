@@ -3,8 +3,8 @@
 Leonida Living World's original code is MIT, copyright ImPanick.
 No third-party SDK source, library or runtime is included in the source archive.
 
-The optional native build uses the public ViceHook v0.16.0 SDK, maintained at
-https://github.com/0x000NULL/vicehook/tree/v0.16.0, under its
+The optional native build uses the public ViceHook v0.16.0/v0.31.0 SDKs, maintained at
+https://github.com/0x000NULL/vicehook (the two pinned tags), under its
 [MIT license](https://github.com/0x000NULL/vicehook/blob/v0.16.0/LICENSE).
 Its native names, signatures and identifiers derive from the GTA VI NativeDB
 contributors' database, under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

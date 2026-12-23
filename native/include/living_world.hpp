@@ -28,10 +28,11 @@ struct Actor {
     Ref id;
     Position position;
     bool exists{}, human{}, player{}, mission{}, on_screen{}, stopped{}, in_vehicle{}, fleeing{}, scenario{}, combat{}, shooting{}, dead{};
+    bool ragdoll{}, injured{}, speaking{};
     float speed{};
     bool safe() const {
         return id.valid() && exists && human && !player && !mission && on_screen && stopped &&
-               !in_vehicle && !fleeing && !scenario && !combat && !shooting && !dead &&
+               !in_vehicle && !fleeing && !scenario && !combat && !shooting && !dead && !ragdoll && !injured && !speaking &&
                finite(position) && std::isfinite(speed) && speed >= 0 && speed <= 0.2f;
     }
 };
@@ -40,6 +41,9 @@ struct Context {
     Position position;
     bool sdk_ready{}, story_known{}, flow_running{}, flow_ticking{}, flow_busy{}, foreground{}, loading{}, faded_in{},
          autosave_known{}, autosave{}, menu_open{}, interrupted{}, player_dead{}, player_in_vehicle{}, player_combat{};
+    bool encounters_ready{}, environment_known{};
+    int hour{-1};
+    float rain{-1.f};
     bool safe() const {
         return player.valid() && finite(position) && sdk_ready && story_known && flow_running && flow_ticking &&
                !flow_busy && foreground && !loading && faded_in && autosave_known && !autosave &&
@@ -58,6 +62,7 @@ class Port {
 public:
     virtual ~Port() = default;
     virtual bool turn(Ref actor, Position target, unsigned duration_ms) = 0;
+    virtual bool pause(Ref, unsigned) { return false; }
     virtual void subtitle(const std::string& text, unsigned duration_ms) = 0;
 };
 
@@ -98,6 +103,7 @@ class SocialWorld {
 public:
     Settings settings;
     bool armed() const { return armed_; }
+    bool available(Ref ref, std::uint64_t now) const { return !cooling(ref, now); }
     void arm(bool enabled) { armed_=enabled; if (!enabled) reset(); }
     void reset() { memory_={}; next_scan_=0; }
     void tick(const Context& context, const std::vector<Actor>& actors, std::uint64_t now, bool greet, Port& port) {

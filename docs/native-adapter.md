@@ -1,92 +1,89 @@
-# ViceHook adapter: developer contract
+# Native adapter: developer contract
 
-The original C++ adapter targets the public ViceHook **v0.16.0** SDK at commit
-`b0992801087c635fb814ad86db1603e0095e791e`. Sources:
-[main.h](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/sdk/inc/main.h),
-[types.h](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/sdk/inc/types.h),
-[natives.h](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/sdk/inc/natives.h),
-[plugin guide](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/docs/PLUGINS.md).
-No newer SDK interface is assumed. Game compatibility is unverified.
+The original C++ adapter supports the reviewed public SDK surfaces of
+ViceHook **0.16.0** (source `b0992801087c635fb814ad86db1603e0095e791e`) and
+**0.31.0** (source `60c0211c291f393e3c40af2499aa32ddd30b3dd2`). Other versions are
+refused. Both external SDKs are individually hash-pinned and compile/fixture
+tested. Entity/Vector3 and native-caller header bytes are identical between the
+two pins. This does not certify either version in an actual game.
 
-## Implemented gameplay requests
+Public contracts:
+[0.16 SDK](https://github.com/0x000NULL/vicehook/tree/b0992801087c635fb814ad86db1603e0095e791e/sdk/inc),
+[0.31 SDK](https://github.com/0x000NULL/vicehook/tree/60c0211c291f393e3c40af2499aa32ddd30b3dd2/sdk/inc),
+[plugin guide](https://github.com/0x000NULL/vicehook/blob/60c0211c291f393e3c40af2499aa32ddd30b3dd2/docs/PLUGINS.md).
+No private memory, game-file extraction or undocumented identifier is used.
 
-`DllMain` registers a script fiber. The script registers PageUp/PageDown input,
-module-owned menu items, event listeners and an unload callback. The add-on
-starts disabled on each load. Its enable setting does not persist. PageUp asks
-the existing menu host to open Living World; PageDown requests one nearby
-NPC greeting, subject to a five-second actor cooldown. Key-up, autorepeat,
-Alt and Ctrl combinations do not trigger a greeting.
+## Entry point and capability groups
 
-The native behavior is deliberately limited to a timed
-`TASK_TURN_PED_TO_FACE_COORD` request, at most 1.5 seconds, plus independently
-authored text through `hudSubtitle`. The text is a subtitle, not synthesized
-speech or a game dialogue-tree edit. Three greetings give way to a polite decline
-when repeatedly greeting the same actor in thirty seconds. Ambient pairs receive
-brief social text with no fighting or reward. Density is Off/Rare/Occasional:
-0/50/100 chances per 10,000 at each five-second opportunity, before eligibility
-and thirty-second pair cooldowns. The rare default is an opportunity rate, not
-a promise of an encounter at a particular interval. Automatic selection includes
-only NPCs. There is no fixed attraction or mandatory player participation.
+`DllMain` registers a script fiber. It registers module-owned menu items,
+keyboard input, event listeners and an unload callback. Starts disabled; enable
+only in an authorized offline story session. PageUp opens the menu; PageDown
+greets a nearby idle NPC. End/context prompt offers help; Home dismisses it.
+See [social encounters](native-encounters.md) for actual phases and controls.
 
-## Guards and bounds
+Core capability checks require exact reviewed SDK version, working worldGetAll,
+getFlowState, hudSubtitle and autosaveRunning, plus twenty-two required public
+native wrappers. These include existing actor/context checks and new ragdoll,
+fatally-injured and speech-state reads. The staged director separately requires
+TASK_STAND_STILL, GET_CLOCK_HOURS and GET_RAIN_LEVEL with valid data. Missing
+enhanced capabilities disable the director while guarded basic greetings can
+remain available. A contextual prompt is shown only if its SDK exports work.
 
-| Boundary | Adapter behavior |
-| --- | --- |
-| SDK | Exact `getHookVersion()==0x001000`, required exports working, all nineteen required public natives found |
-| Story | `gameStoryKnown` and successful `getFlowState`: running, ticking, not busy |
-| Context | Foreground; no loading screen; faded in; known idle autosave; no menu, mission/save event, death, vehicle or detected combat |
-| NPC | Existing human, nonplayer, nonmission, visible, stopped, speed <=0.2, not dead/in vehicle/fleeing/in a scenario/in detected combat/shooting |
-| Locality | <=15 metres from current player; configurable policy radius defaults to 10 metres; NPC pair <=4 metres |
-| Work | At most 128 enumerated handles; at most 16 inspected per 250 ms; at most 64 policy candidates/memory rows; one pair per opportunity |
-| Identity | Entire opaque 16-byte entity reference, never an integer cast or invented stable id |
-| Mutation | Re-read context and actor immediately before each facing task |
-| Disable/unload | Stop new requests, clear owned subtitle on unload; issued timed tasks expire within 1.5 seconds without clearing other mods' tasks |
-| State | No actor creation, deletion, file/save write, task-clear, police dispatch, wanted-level edit or item award |
+Generated native identifiers come only from external verified headers and remain
+ignored build output. No SDK header or import library is included in public
+source. `TASK_TURN_PED_TO_FACE_COORD` and `TASK_STAND_STILL` are the only NPC
+mutation requests. Both use positive finite duration arguments. Subtitles contain
+original text. No combat, model/animation identifier, task clear, spawn/delete,
+scripted voice, native crime, wanted edit, navigation or reward operation exists.
 
-The SDK documents story-flow ticking as paused during a mission on a known story
-build. That is an upstream contract, not a runtime finding by this project.
-There is no separate proven online-session detector here. Enable only in an
-authorized offline story session. Unknown story/build/capability states refuse
-requests. Missing bindings are never replaced with guessed calls or raw memory.
+## Protection contract
 
-Combat guards use melee/shooting flags and explicit candidate/player combat pairs; no undocumented null-target meaning is assumed. They do not certify detection of every latent combat or task state. Runtime conflict acceptance remains outstanding.
+Known story flow must be readable, running, ticking and not busy; foreground,
+loaded, faded-in, known idle autosave, no menu/mission/save event, death, player
+vehicle or detected combat. Calibration is an explicitly requested read-only
+configuration operation and may read position while the menu is open; it cannot
+issue gameplay tasks through that exception.
 
-Pool sampling may omit nearby actors; selection is limited to the current
-bounded sample. It cannot prove a complete crime or witness snapshot. Two facing
-requests are not transactional: if the second actor becomes unsafe after the
-first request, the first timed request expires and the second is refused. A
-successful void task call proves only that a request was issued.
+NPCs must exist, be human, nonplayer, nonmission, visible, stopped and speed <=0.2,
+not fleeing, in a vehicle/scenario, speaking, ragdoll, fatally injured, dead,
+shooting or in detected combat. Combat guards use melee/shooting and explicit
+candidate/player combat pairs, not undocumented null-target semantics. No native
+police-role filter or guarantee of detecting every latent combat/task is claimed.
+Actor identity always preserves the whole opaque 16-byte reference.
 
-## Capability boundary
+The SDK describes flow ticking as paused during a mission on a known build.
+That is upstream documentation, not this project's observation. There is no
+independent proven online-session detector. Mode/build/capability uncertainty
+fails closed. Existing NPC task ownership cannot be fully restored: only short
+requests are sent and future requests stop on interruption. Actual expiry and
+quest/save safety require runtime validation. No full task-clear fallback exists.
 
-| Feature | Native SDK adapter | Portable simulation |
-| --- | --- | --- |
-| Greetings / NPC social exchanges | Concrete timed facing + HUD requests | Deterministic social/ambient rules |
-| District map, regional roles, weather scheduling | No verified supplied game map binding | Four original profiles and validated supplied data |
-| Sidewalk/traffic responsibility | No task executor | Bounded rules and authored evidence |
-| Deals, theft, mugging, robbery, burglary | Disabled | Abstract random episodes, witnesses, actor attribution |
-| Police investigation, pursuit, arrest | No supported offense/outcome adapter established; disabled | Finite investigation proposals; no invented pursuit/arrest result |
-| Existing player stash transfers | No documented atomic completion/transfer binding; refused | Existing synthetic bags, conserved SQLite transactions |
-| Burglary rewards | Native rewards refused | Finite isolated encounter-owned props and once-only synthetic receipts |
+## Gameplay coverage and remaining bindings
 
-The Python engine is a separate offline CLI. Its output never authorizes a native
-reward or NPC crime action. `NativeUnavailable` and `NativeLootUnavailable`
-refuse rewards. Separate remove/add-item calls would not satisfy the atomic
-binding requirement. No adapter exports simulated completion as game proof.
+Native greetings and staged NPC social scenes now have concrete task/HUD/input
+paths with optional area calibration, time/rain weighting, cooldowns, voluntary
+help/ignore branches and bounded active refresh. These are not passive UI pages.
+The current scene types are original social exchanges, not native crimes.
 
-## Verification and outstanding acceptance
+Native district map/faction data, reliable offense/initiator observations,
+suspect-specific witness/dispatch integration, lawful pursuit/arrest outcome
+proof, and atomic completion-bound existing-stash transfers are not established.
+The public 0.31 item/award and LAW surfaces do not satisfy those requirements.
+Those operations remain disabled. The Python crime/loot engine stays separate;
+its synthetic receipts cannot become native completion proof. See
+[compatibility](compatibility.md) and [transactions](transactions.md).
 
-Local checks compile a Windows x64 `.asi` against the verified external SDK and
-exercise `DllMain`, script registration/loop, input/menu/events, SDK calls,
-argument-cell layout, revalidation and unload through an original fake host.
-Portable C++ policy fixtures cover unsafe contexts, protected actors, repeated
-harmless greetings, cooldowns and bounded random pairs. These are **host fixtures**,
-not a running game. PE inspection confirms architecture and ViceHook imports;
-it does not confirm loader or native behavior.
+## Evidence boundaries
 
-An authorized runtime tester must still record: exact build and SDK, clean
-baseline/candidate repeated greeting cards, initial mission/menu/save/loading
-and generation transition behavior, subtitle ownership, task expiry, keyboard
-conflicts, other-mod task interactions, native frame cost, and unchanged saves
-and quest state. No playable-release, quest-safety, pursuit/arrest or native
-stash-compatibility certification is made. See [field testing](field-testing.md).
+Policy fixtures exercise rarity, weights, memory/budgets, stages, safe interruptions
+and intervention. Actual DllMain/script/menu/input/event fixtures compile against
+the external SDK and drive original fake results through its cell ABI. Both SDK
+pins cross-build a Windows x64 ASI. Clean extract/package/history/privacy checks
+are separate. None of these executes the ASI in GTA VI.
+
+Authorized field acceptance remains: clean baseline/candidate pairs, actual
+loader/menu/prompt/keys, NPC task acceptance/timing and voice/task conflicts,
+mission/save/quest transitions, exact generation/area changes, native frame cost
+and other-mod behavior. No playable-release certification or live reward/law
+compatibility claim is made. [Field cards](field-testing.md) remain NOT_RUN until
+an actual tester records observations.

@@ -117,5 +117,5 @@ false together to disable generated crime.
 
 These TOML settings configure the Python CLI only. The native add-on uses its
 PageUp menu: per-load enable (off initially), ambient/social and greeting toggles,
-and density Off/Rare/Occasional. There is no native crime/reward enabling switch.
+density Off/Rare/Occasional, plus optional session-only calibrated area profiles. There is no native crime/reward enabling switch. The staged director uses fixed safety bounds and live clock/rain reads; see [native encounters](native-encounters.md).
 See [native adapter](native-adapter.md) for exact constants and safety gates.

@@ -1,7 +1,8 @@
-// Original ViceHook 0.16 adapter. MIT, ImPanick. SDK headers are external.
+// Original ViceHook 0.16/0.31 adapter. MIT, ImPanick. SDK headers are external.
 #include <windows.h>
 #include "natives.h"
 #include "living_world.hpp"
+#include "encounters.hpp"
 #include "sdk_bindings.hpp"
 #include <atomic>
 #include <cstring>
@@ -10,11 +11,21 @@ namespace lw=living_world;
 namespace {
 HMODULE module_handle{};
 lw::SocialWorld world;
-std::atomic<bool> open_requested{}, greet_requested{};
+lw::EncounterDirector director;
+std::atomic<bool> open_requested{}, greet_requested{}, help_requested{}, ignore_requested{}, capture_requested{};
 bool menu_open{}, mission_event{}, save_event{}, stopped{};
+bool encounters_enabled{true};
+lw::AreaStyle chosen_style{lw::AreaStyle::quiet};
 int menu_page{}, enable_item{-1};
 std::uint32_t subtitle_handle{};
 unsigned scan_cursor{};
+int help_prompt{};
+
+void discard_inputs() {greet_requested=false;help_requested=false;ignore_requested=false;capture_requested=false;}
+void clear_prompt() {
+    if(help_prompt)hudPromptDelete(help_prompt);
+    help_prompt=0;
+}
 
 lw::Ref ref(Entity e) { return {e.a,e.b}; }
 Entity entity(lw::Ref e) { Entity r; r.a=e.a;r.b=e.b;return r; }
@@ -23,9 +34,14 @@ Vector3 vector(lw::Position p) { Vector3 v;v.x=p.x;v.y=p.y;v.z=p.z;return v; }
 
 bool feature(const char* name) { return getHookFeature(name)==1; }
 bool bindings() {
-    if (getHookVersion()!=0x001000 || !feature("worldGetAll") || !feature("getFlowState") ||
+    const auto version=getHookVersion();
+    if ((version!=0x001000 && version!=0x001f00) || !feature("worldGetAll") || !feature("getFlowState") ||
         !feature("hudSubtitle") || !feature("autosaveRunning")) return false;
     for (const auto& binding : living_world_required_natives) if (!nativeExists(binding.id)) return false;
+    return true;
+}
+bool encounter_bindings() {
+    for(const auto& binding:living_world_encounter_natives)if(!nativeExists(binding.id))return false;
     return true;
 }
 
@@ -33,6 +49,11 @@ lw::Context context() {
     lw::Context out;
     out.sdk_ready=bindings();
     if (!out.sdk_ready) return out;
+    out.encounters_ready=encounter_bindings();
+    if(out.encounters_ready) {
+        out.hour=CLOCK::GET_CLOCK_HOURS();out.rain=MISC::GET_RAIN_LEVEL();
+        out.environment_known=out.hour>=0 && out.hour<24 && std::isfinite(out.rain) && out.rain>=0 && out.rain<=1;
+    }
     VhFlow flow{};
     out.story_known=gameStoryKnown() && getFlowState(&flow)==TRUE;
     out.flow_running=flow.running==TRUE;out.flow_ticking=flow.ticking==TRUE;out.flow_busy=flow.busy!=FALSE;
@@ -71,17 +92,43 @@ lw::Actor snapshot(Entity ped) {
     out.combat=PED::IS_PED_IN_MELEE_COMBAT(ped)!=FALSE || !me.valid() ||
         PED::IS_PED_IN_COMBAT(ped,me)!=FALSE || PED::IS_PED_IN_COMBAT(me,ped)!=FALSE;
     out.shooting=PED::IS_PED_SHOOTING(ped)!=FALSE;
+    out.ragdoll=PED::IS_PED_RAGDOLL(ped)!=FALSE;
+    out.injured=PED::IS_PED_FATALLY_INJURED(ped)!=FALSE;
+    out.speaking=AUDIO::IS_ANY_SPEECH_PLAYING(ped)!=FALSE;
     return out;
 }
 
 class GamePort final: public lw::Port {
+    lw::Ref frame_player_{};
+    bool allowed(const lw::Context& current,const lw::Actor& actor) {
+        if(!current.safe() || current.player!=frame_player_ || !world.armed() || !actor.safe() || lw::distance2(actor.position,current.position)>225.f)return false;
+        if(!director.reserved(actor.id))return true;
+        if(!current.encounters_ready || !current.environment_known || current.player!=director.scene().player || director.areas.locate(current.position)!=director.scene().area)return false;
+        std::array<lw::Actor,3> people{};
+        for(unsigned i=0;i<director.scene().count;++i) {
+            auto who=director.scene().people[i];people[i]=who==actor.id?actor:snapshot(entity(who));
+            if(!people[i].safe() || lw::distance2(people[i].position,current.position)>225.f || director.areas.locate(people[i].position)!=director.scene().area)return false;
+            if(director.scene().helped && lw::distance2(people[i].position,current.position)>36.f)return false;
+            for(unsigned j=0;j<i;++j)if(lw::distance2(people[i].position,people[j].position)>16.f)return false;
+        }
+        return true;
+    }
 public:
+    void begin_frame(lw::Ref player) {frame_player_=player;}
+    bool pause(lw::Ref actor,unsigned duration) override {
+        auto current=context();
+        if(!current.safe() || !current.encounters_ready || !current.environment_known || !world.armed() || duration<1 || duration>1500)return false;
+        auto ped=snapshot(entity(actor));
+        if(!allowed(current,ped))return false;
+        TASK::TASK_STAND_STILL(entity(actor),static_cast<int>(duration));
+        return true;
+    }
     bool turn(lw::Ref actor,lw::Position target,unsigned duration) override {
         // Recheck live context and exact entity immediately before every mutation.
         auto current=context();
         if (!current.safe() || !world.armed() || duration>1500 || !lw::finite(target) || lw::distance2(target,current.position)>225.f) return false;
         auto ped=snapshot(entity(actor));
-        if (!ped.safe() || lw::distance2(ped.position,current.position)>225.f) return false;
+        if (!allowed(current,ped)) return false;
         TASK::TASK_TURN_PED_TO_FACE_COORD(entity(actor),vector(target),static_cast<int>(duration));
         return true; // Request issued, never native completion/reward proof.
     }
@@ -96,25 +143,29 @@ void keyboard(DWORD key,WORD,BYTE,BOOL,BOOL with_alt,BOOL was_down,BOOL is_up) {
     if (is_up || was_down || with_alt || (GetAsyncKeyState(VK_CONTROL)&0x8000)) return;
     if (key==VK_PRIOR) open_requested=true;
     if (key==VK_NEXT) greet_requested=true;
+    if (key==VK_END) help_requested=true;
+    if (key==VK_HOME) ignore_requested=true;
 }
 void event(const char* name,const char*,void*) {
-    if (!std::strcmp(name,"menu_opened")) menu_open=true;
+    if (!std::strcmp(name,"menu_opened")) {menu_open=true;clear_prompt();discard_inputs();}
     else if (!std::strcmp(name,"menu_closed")) menu_open=false;
-    else if (!std::strcmp(name,"mission_started")) { mission_event=true;world.reset(); }
+    else if (!std::strcmp(name,"mission_started")) { mission_event=true;world.reset();clear_prompt();discard_inputs(); }
     else if (!std::strcmp(name,"mission_ended")) mission_event=false;
-    else if (!std::strcmp(name,"save_started")) { save_event=true;world.reset(); }
+    else if (!std::strcmp(name,"save_started")) { save_event=true;world.reset();clear_prompt();discard_inputs(); }
     else if (!std::strcmp(name,"save_done")) save_event=false;
     else if (!std::strcmp(name,"player_spawned") || !std::strcmp(name,"player_died")) {
-        world.arm(false);if (menu_page && enable_item>=0) menuItemSet(menu_page,enable_item,0);
+        world.arm(false);clear_prompt();discard_inputs();director.cancel(GetTickCount64());if (menu_page && enable_item>=0) menuItemSet(menu_page,enable_item,0);
     }
 }
 void option(int,int,int value,void* context_id) {
     const auto id=reinterpret_cast<std::uintptr_t>(context_id);
-    if (id==1) world.arm(value==1);
-    else if (id==2) world.settings.ambient=value==1;
+    if (id==1) {world.arm(value==1);if(value!=1){director.cancel(GetTickCount64());clear_prompt();discard_inputs();}}
+    else if (id==2) {encounters_enabled=value==1;if(!encounters_enabled){director.cancel(GetTickCount64());clear_prompt();}}
     else if (id==3) world.settings.greetings=value==1;
-    else if (id==4 && value>=0 && value<=2) world.settings.chance_permyriad=static_cast<unsigned>(value)*50;
+    else if (id==4 && value>=0 && value<=2) director.settings.chance_permyriad=static_cast<unsigned>(value)*50;
     else if (id==5) greet_requested=true;
+    else if (id==6 && value>=0 && value<=3)chosen_style=static_cast<lw::AreaStyle>(value);
+    else if (id==7)capture_requested=true;
 }
 void add(const char* label,int kind,int value,std::uintptr_t id,const char* options=nullptr,int max=1) {
     VhMenuItem item{};item.size=sizeof(item);item.kind=kind;item.label=label;item.options=options;
@@ -123,11 +174,13 @@ void add(const char* label,int kind,int value,std::uintptr_t id,const char* opti
 }
 void unload() {
     stopped=true;world.arm(false);
+    director.cancel(GetTickCount64());clear_prompt();
     if (subtitle_handle && feature("hudSubtitleClear")) hudSubtitleClear(subtitle_handle);
     subtitle_handle=0;
     // No global task clearing: previously issued facing tasks expire within 1.5 s.
 }
 void script_main() {
+    world.settings.ambient=false; // The staged director owns automatic encounters.
     keyboardHandlerRegister(keyboard);
     unloadHandlerRegister(module_handle,unload);
     for (const char* name : {"menu_opened","menu_closed","mission_started","mission_ended","save_started","save_done","player_spawned","player_died"})
@@ -135,19 +188,23 @@ void script_main() {
     menu_page=menuPageAdd(module_handle,"Living World");
     if (menu_page) {
         add("Enable offline story social encounters",VH_ITEM_TOGGLE,0,1);
-        add("NPC-to-NPC conversations",VH_ITEM_TOGGLE,1,2);
+        add("Staged NPC social encounters",VH_ITEM_TOGGLE,1,2);
         add("Player greetings",VH_ITEM_TOGGLE,1,3);
         add("Random encounter density",VH_ITEM_CHOICE,1,4,"Off\nRare\nOccasional",2);
         add("Greet a nearby idle NPC",VH_ITEM_ACTION,0,5);
-        add("PageUp: menu; PageDown: greet",VH_ITEM_INFO,0,0);
+        add("Area social profile",VH_ITEM_CHOICE,0,6,"Quiet neighborhood\nBusy market\nEvening social\nTransit area",3);
+        add("Use my position as this area's center (60m)",VH_ITEM_ACTION,0,7);
+        add("PageUp menu; PageDown greet; End help; Home ignore",VH_ITEM_INFO,0,0);
     }
-    logLine("Living World: ViceHook 0.16 experimental social adapter; disabled until player enables it");
+    logLine("Living World: experimental staged social encounters; disabled until player enables offline story use");
     std::uint64_t next_poll=0;
     for (;;) {
         if (open_requested.exchange(false) && menu_page) menuPageOpen(menu_page);
+        if(help_prompt && hudPromptPressed(help_prompt)==TRUE)help_requested=true;
         const auto now=static_cast<std::uint64_t>(GetTickCount64());
-        const bool greet=greet_requested.exchange(false);
-        if (now>=next_poll || greet) {
+        if (now>=next_poll) {
+            const bool greet=greet_requested.exchange(false);
+            const bool help=help_requested.exchange(false),ignore=ignore_requested.exchange(false);
             next_poll=now+250;
             auto state=context();std::vector<lw::Actor> actors;
             if (world.armed() && state.safe()) {
@@ -162,8 +219,29 @@ void script_main() {
                     if (lw::finite(at) && lw::distance2(at,state.position)<=225.f) actors.push_back(snapshot(candidate));
                 }
                 if (count) scan_cursor=(scan_cursor+16)%count;
+                // Refresh at most three reserved handles outside rotating discovery.
+                for(unsigned i=0;i<director.scene().count;++i) {
+                    auto who=director.scene().people[i];bool present=false;
+                    for(const auto& actor:actors)if(actor.id==who)present=true;
+                    if(!present)actors.push_back(snapshot(entity(who)));
+                }
             }
-            world.tick(state,actors,now,greet,port);
+            auto calibration=state;calibration.menu_open=false; // Read-only, explicitly requested area configuration.
+            if(capture_requested.exchange(false) && calibration.safe() && world.armed()) {
+                if(director.areas.add({state.position,chosen_style,60}))logLine("Living World: session-only social area configured");
+                else logLine("Living World: area refused (duplicate, invalid or 16-area capacity)");
+            }
+            auto input=help?lw::Intervention::help:ignore?lw::Intervention::ignore:greet?lw::Intervention::manual_greeting:lw::Intervention::none;
+            port.begin_frame(state.player);
+            auto episode_actors=actors;
+            episode_actors.erase(std::remove_if(episode_actors.begin(),episode_actors.end(),[&](const lw::Actor& actor){return !director.reserved(actor.id) && !world.available(actor.id,now);}),episode_actors.end());
+            director.tick(state,episode_actors,now,input,port,world.armed() && encounters_enabled);
+            bool prompt_ready=world.armed() && encounters_enabled && !director.scene().ignored && director.can_help(state,episode_actors);
+            if(prompt_ready && feature("hudPrompt") && feature("hudPromptPressed") && feature("hudPromptDelete")) {
+                if(!help_prompt)help_prompt=hudPrompt("Offer calm help (optional)");
+            } else clear_prompt();
+            actors.erase(std::remove_if(actors.begin(),actors.end(),[&](const lw::Actor& actor){return director.reserved(actor.id) || director.cooling(actor.id,now);}),actors.end());
+            world.tick(state,actors,now,greet && !help,port);
         }
         scriptWait(0);
     }

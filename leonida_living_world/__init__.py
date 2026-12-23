@@ -4,5 +4,5 @@ from .config import Config, Features, Limits, Timing, WorldLimits
 from .engine import Engine
 from .model import Actor, Event, Scene
 
-__version__ = "0.3.0"
+__version__ = "0.4.0"
 __all__ = ["Actor", "Config", "Engine", "Event", "Features", "Limits", "Scene", "Timing", "WorldLimits"]

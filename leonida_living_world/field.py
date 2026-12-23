@@ -53,6 +53,13 @@ CASES = {
         "action": "Compare large fixed-seed opportunities across authored districts and repeat with density zero, cooldowns and unavailable visibility.",
         "acceptance": ["Ordinary life predominates; affluent crime lower but nonzero; no catch-up burst or mandatory player focus."],
     },
+    "native-encounters": {
+        "id": "F11", "actions_ms": [0, 250, 2000, 4000, 6000],
+        "action": "After an observed native social-scene onset, compare ignoring, Home dismissal and End/context-prompt help in counterbalanced trials; record calibrated area, clock/rain, actor references, task requests and interruptions.",
+        "acceptance": ["Only eligible NPCs receive short requests; help is voluntary, repeated input cannot repeat the branch, and dismissal leaves NPC stages running.",
+                       "Menu/save/mission/disable/generation changes stop future requests and remove only owned prompts. Verify actual task timing, baseline and quest/save effects separately.",
+                       "No crime accusation, law dispatch, player inventory change or reward authority comes from this social scene. Native observations remain NOT_RUN until recorded."],
+    },
 }
 
 

@@ -21,6 +21,8 @@ using LPARAM=std::intptr_t;
 #define VK_CONTROL 17
 #define VK_PRIOR 33
 #define VK_NEXT 34
+#define VK_END 35
+#define VK_HOME 36
 BOOL DisableThreadLibraryCalls(HMODULE);
 SHORT GetAsyncKeyState(int);
 std::uint64_t GetTickCount64();

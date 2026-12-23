@@ -16,18 +16,20 @@ python3 -m venv .venv
 Fetching checks the pinned official 0.16.0 release SHA-256 and extracts only the
 public SDK headers and import library into ignored `build/sdk`. It does not
 install or execute ViceHook. Subsequent fixture tests and compilation run offline.
+For the separately reviewed 0.31.0 SDK, add `--sdk-version 0.31.0` to each fetch/test/build command and choose a fresh SDK directory. Both versions have independent release and file hashes; intermediate or future versions are refused.
+
 If you already have the exact SDK, use its directory as `--sdk`; all five files
 must match the pinned release bytes. A changed SDK fails rather than silently
 building against different signatures. Output: `build/native/LeonidaLivingWorld.asi`.
 
 With an authorized offline story installation already configured for ViceHook
-0.16.0 and a compatible menu host, close the game and copy **only** this `.asi`
+0.16.0 or 0.31.0 and a compatible menu host, close the game and copy **only** this `.asi`
 beside the existing `ViceHook.dll` in that installation's mods directory. This
 placement follows the upstream [manual plugin installation contract](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/docs/INSTALL.md).
 No script here discovers a game directory or installs dependencies into one.
 Restart, press PageUp, enable offline story social encounters, and close the menu.
 PageDown requests a nearby greeting. Menu toggles control greetings, ambient
-social pairs and Off/Rare/Occasional frequency. Settings reset on reload.
+social pairs and Off/Rare/Occasional frequency. End or the contextual prompt offers optional help; Home dismisses the prompt. Configure up to sixteen social areas by choosing a profile and capturing your current position. Settings and areas reset on reload. See [encounter controls and rarity](native-encounters.md).
 
 To update, close the game and replace only `LeonidaLivingWorld.asi` with the
 newly built version. To uninstall, close the game and remove only that file.

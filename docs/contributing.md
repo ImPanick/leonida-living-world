@@ -65,5 +65,5 @@ python3 tools/ci_checks.py package
 
 `package` requires installed setuptools/wheel. Dependency bootstrap and GitHub
 checkout/setup need network access; project tests and package lifecycle checks
-need none. A native build job bootstraps Zig 0.13.0 and the SHA-256-verified public SDK 0.16.0, then runs offline C++ policy/actual entry-point host fixtures and cross-builds an x64 ASI. Local `tools/native_build.py test --sdk build/sdk` and `build --sdk build/sdk` perform these checks. No CI job runs a game. Checks validate simulated behavior and compilation only. Inspect the actual workflow
+need none. A native build job bootstraps Zig 0.13.0 and the SHA-256-verified public SDKs 0.16.0 and 0.31.0, then runs offline C++ policy/actual entry-point host fixtures and cross-builds an x64 ASI. Local `tools/native_build.py test --sdk build/sdk` and `build --sdk build/sdk` perform these checks. Use `--sdk-version 0.31.0` for its separately pinned SDK. No CI job runs a game. Checks validate simulated behavior and compilation only. Inspect the actual workflow
 run before claiming CI passed; these checks establish no native compatibility.

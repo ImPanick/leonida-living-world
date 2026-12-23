@@ -2,16 +2,16 @@
 
 ## What is it?
 
-An experimental NPC social add-on for ViceHook 0.16.0.
+An experimental NPC encounter add-on for ViceHook 0.16.0 and 0.31.0.
 
 ## What does it do?
 
-Adds nearby greetings, brief facing gestures, and rare NPC-to-NPC social exchanges. Frequency and greetings can be switched off independently.
+Adds rare, staged NPC exchanges, small groups, disagreements, offers of help, and courtesy pauses. Area profiles, time and rain influence encounters; nearby intervention is optional.
 
 ## How to use it in the game?
 
-Press **PageUp**, enable **offline story social encounters** in Living World, then close the menu. Press **PageDown** to greet a nearby idle NPC. Use the menu to change encounter density or disable the add-on.
+**PageUp** opens Living World: enable offline story social encounters, choose density, and optionally capture your current area with a social profile. **PageDown** greets an idle NPC. Use the contextual prompt or **End** to offer help; **Home** dismisses the prompt while NPCs continue. Areas reset on reload.
 
 ## How to install it?
 
-[Build the add-on](docs/installation.md), then, with the game closed, copy `LeonidaLivingWorld.asi` beside your existing `ViceHook.dll` and menu host. Restart to load it; remove that `.asi` with the game closed to uninstall. Target: ViceHook 0.16.0; runtime validation is pending. [Compatibility](docs/compatibility.md).
+[Build the add-on](docs/installation.md), then, with the game closed, copy `LeonidaLivingWorld.asi` beside your existing `ViceHook.dll` and menu host. Restart to load; remove that `.asi` with the game closed to uninstall. Runtime validation is pending. [Compatibility](docs/compatibility.md).
