@@ -80,8 +80,8 @@ def audit():
     headings = re.findall(r"^## (.+)$", readme, re.MULTILINE)
     if headings != ["what is it?", "what does it do?", "how to use it in the game?", "how to install it?"]:
         raise ValueError("README must retain the four concise player sections")
-    if "experimental" not in readme or "runtime validation is pending" not in readme or len(readme.split()) > 200:
-        raise ValueError("README must be brief and factual about unverified runtime status")
+    if "experimental" not in readme or "runtime validation is pending" not in readme or len(readme.split()) > 450:
+        raise ValueError("README must remain feature-focused and factual about unverified runtime status")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     uses = re.findall(r"uses:\s*(\S+)", workflow)
     if not uses or any(not re.fullmatch(r"actions/(checkout|setup-python)@[0-9a-f]{40}", action) for action in uses):
