@@ -1,0 +1,154 @@
+{
+  "schema_version": 2,
+  "name": "burglary_interception",
+  "seed": 17,
+  "context": {
+    "session_id": "fictional-session",
+    "save_slot": "synthetic-slot",
+    "mode": "standalone"
+  },
+  "actors": [
+    {
+      "ref": "burglar@1",
+      "role": "npc",
+      "x_mm": 0
+    },
+    {
+      "ref": "resident@1",
+      "role": "npc",
+      "x_mm": 1000,
+      "facing": "west"
+    },
+    {
+      "ref": "player@1",
+      "role": "player",
+      "x_mm": -500
+    },
+    {
+      "ref": "witness@1",
+      "role": "npc",
+      "x_mm": -2000
+    },
+    {
+      "ref": "officer@1",
+      "role": "police",
+      "x_mm": 50000,
+      "facing": "west"
+    }
+  ],
+  "intentions": [
+    {
+      "actor": "burglar@1",
+      "district": "demo_residence",
+      "archetype": "opportunist",
+      "home_district": "fictional_origin"
+    },
+    {
+      "actor": "resident@1",
+      "district": "demo_residence",
+      "archetype": "resident"
+    },
+    {
+      "actor": "player@1",
+      "district": "demo_residence",
+      "archetype": "private",
+      "stash": "player_stash"
+    }
+  ],
+  "environment": {
+    "district": "demo_residence",
+    "density": 100
+  },
+  "districts": [
+    {
+      "id": "demo_residence",
+      "revision": 1,
+      "label": "Accelerated fictional residential test fixture",
+      "activity": 10000,
+      "weights": {
+        "residential_burglary": 100
+      },
+      "locations": [
+        "residential"
+      ]
+    },
+    {
+      "id": "fictional_origin",
+      "revision": 1,
+      "label": "Fictional high-crime origin",
+      "gang_area": true,
+      "activity": 240,
+      "weights": {
+        "greeting": 100,
+        "robbery": 10
+      }
+    }
+  ],
+  "bags": [
+    {
+      "id": "player_stash",
+      "owner": "player@1",
+      "kind": "stash",
+      "capacity": 10,
+      "items": {
+        "keepsake": 3,
+        "fictional_credit": 2
+      }
+    },
+    {
+      "id": "mission_valuable",
+      "owner": "resident@1",
+      "kind": "pocket",
+      "capacity": 10,
+      "items": {
+        "keepsake": 4
+      }
+    }
+  ],
+  "frames": [
+    {
+      "id": "start",
+      "at_ms": 0
+    },
+    {
+      "id": "intercept",
+      "at_ms": 500,
+      "request": {
+        "kind": "intercept_loot",
+        "actor": "player@1",
+        "encounter": "e5e718580901b1d45_1"
+      }
+    },
+    {
+      "id": "complete",
+      "at_ms": 2500
+    },
+    {
+      "id": "retry",
+      "at_ms": 3000,
+      "request": {
+        "kind": "intercept_loot",
+        "actor": "player@1",
+        "encounter": "e5e718580901b1d45_1"
+      }
+    }
+  ],
+  "expectations": {
+    "summary": {
+      "started": 2,
+      "completed": 1,
+      "transactions": 0,
+      "synthetic_loot_awards": 1,
+      "police_responses": 1
+    },
+    "bags": {
+      "player_stash": {
+        "keepsake": 3,
+        "fictional_credit": 2
+      },
+      "mission_valuable": {
+        "keepsake": 4
+      }
+    }
+  }
+}

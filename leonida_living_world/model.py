@@ -53,6 +53,7 @@ class Actor:
     ambient: bool = True
     can_report: bool = True
     available: bool = True
+    visible: bool = True
 
     def __post_init__(self):
         reference(self.ref)
@@ -60,7 +61,7 @@ class Actor:
         choice(self.facing, {"north", "south", "east", "west"}, "facing")
         integer(self.x_mm, "x_mm", -10000000, 10000000)
         integer(self.y_mm, "y_mm", -10000000, 10000000)
-        for name in ("protected", "ambient", "can_report", "available"):
+        for name in ("protected", "ambient", "can_report", "available", "visible"):
             boolean(getattr(self, name), name)
 
     @property
@@ -149,7 +150,7 @@ class Event:
         if "contact" in data:
             choice(data["contact"], {"rear_end", "parked", "crossing", "unclear"}, "contact")
         if "offense" in data:
-            choice(data["offense"], {"assault", "theft", "vandalism", "dangerous_driving", "fictional_deal", "mugging", "robbery"}, "offense")
+            choice(data["offense"], {"assault", "theft", "vandalism", "dangerous_driving", "fictional_deal", "mugging", "robbery", "residential_burglary", "commercial_burglary", "breaking_and_entering"}, "offense")
         for name in ("blocked_for_ms", "impact_mm_s"):
             if name in data:
                 integer(data[name], name, maximum=600000)

@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "leonida-living-world"
-version = "0.2.0"
-description = "Deterministic standalone NPC social, collision, witness and police-response simulation"
+version = "0.3.0"
+description = "NPC social add-on source for ViceHook 0.16 and deterministic offline world simulation"
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"

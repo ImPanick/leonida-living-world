@@ -98,7 +98,7 @@ class WorldScenario:
         if any(not isinstance(value, dict) for value in expectations.values()):
             raise ValueError("world expectation sections must be objects")
         counts = {"started", "completed", "cancelled", "failed", "transactions", "police_responses", "victim_responses",
-                  "restitutions", "secondary_robberies", "player_ignored", "voluntary_help"}
+                  "restitutions", "secondary_robberies", "player_ignored", "voluntary_help", "synthetic_loot_awards"}
         for label, value in expectations.get("summary", {}).items():
             if label not in counts:
                 raise ValueError("unknown world summary expectation")
@@ -120,6 +120,8 @@ class WorldScenario:
             raise ValueError("duplicate or absent intention actor")
         for intention in result:
             registry.get(intention.district)
+            if intention.home_district is not None:
+                registry.get(intention.home_district)
         return result
 
 
@@ -142,7 +144,8 @@ def run_world(scenario: WorldScenario, config: Config, check=False):
                    "victim_responses": sum(e["kind"] == "victim_response" for e in rules),
                    "restitutions": sum(e["kind"] == "encounter_completed" and e["category"] == "restitution" for e in events),
                    "secondary_robberies": sum(e["kind"] == "encounter_started" and e["category"] == "secondary_robbery" for e in events),
-                   "player_ignored": kinds["player_ignored"], "voluntary_help": kinds["voluntary_help"]}
+                   "player_ignored": kinds["player_ignored"], "voluntary_help": kinds["voluntary_help"],
+                   "synthetic_loot_awards": world.loot.snapshot()["awarded"]}
         failures = []
         if check:
             for key, value in scenario.expectations.get("summary", {}).items():
@@ -156,6 +159,7 @@ def run_world(scenario: WorldScenario, config: Config, check=False):
         return {"schema_version": 2, "evidence": "standalone_synthetic", "native_verified": False,
                 "name": scenario.name, "seed": scenario.seed, "summary": summary, "steps": steps,
                 "inventory_before": before, "inventory_after": after,
+                "encounter_loot": world.loot.snapshot(),
                 "conservation_passed": before["totals"] == after["totals"] if before else None,
                 "expectation_failures": failures, "expectations_checked": check}
     finally:

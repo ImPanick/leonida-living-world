@@ -11,10 +11,10 @@ import zipfile
 
 
 ROOT = Path(__file__).resolve().parents[1]
-ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "pyproject.toml", "MANIFEST.in"}
-DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools"}
+ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "NOTICE.md", "pyproject.toml", "MANIFEST.in"}
+DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools", "native"}
 WORKFLOWS = {".github/workflows/ci.yml"}
-EXTENSIONS = {".py", ".md", ".json", ".toml"}
+EXTENSIONS = {".py", ".md", ".json", ".toml", ".cpp", ".hpp", ".h"}
 # Split so the guard itself does not contain a private-document sentinel.
 PRIVATE_SENTINEL = b"LEONIDA_" + b"PRIVATE_DEVELOPMENT"
 
@@ -36,6 +36,8 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
             raise ValueError(f"private or hidden source path: {name}")
         if name != ".githooks/pre-commit" and path.suffix not in EXTENSIONS:
             raise ValueError(f"source type is outside public allowlist: {name}")
+        if path.suffix in {".h", ".hpp", ".cpp"} and path.parts[0] != "native":
+            raise ValueError(f"native source must be in native/: {name}")
     if PRIVATE_SENTINEL in content:
         raise ValueError(f"private-document marker in public source: {name}")
 

@@ -1,4 +1,4 @@
-name: Standalone checks
+name: Source and adapter checks
 
 on:
   push:
@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: standalone-${{ github.workflow }}-${{ github.ref }}
+  group: living-world-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -61,3 +61,22 @@ jobs:
         env:
           PIP_NO_INDEX: '1'
         run: python tools/ci_checks.py package
+
+  native-sdk-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Bootstrap pinned cross compiler and verified public SDK
+        run: |
+          python -m pip install --disable-pip-version-check ziglang==0.13.0
+          python tools/native_build.py fetch-sdk --sdk build/sdk
+      - name: Offline policy and actual entry-point host fixtures
+        run: python tools/native_build.py test --sdk build/sdk
+      - name: Compile Windows x64 add-on against ViceHook 0.16.0
+        run: python tools/native_build.py build --sdk build/sdk

@@ -1,4 +1,4 @@
-# User guide
+# Offline CLI user guide
 
 Use `run` to inspect candidate proposals or `compare --check` to verify the same
 inputs against manually specified summary expectations. The reference has all
@@ -43,7 +43,7 @@ of at most 48 such characters and a generation `1..999999`, separated by `@`.
 Only one generation of a handle may appear in a current snapshot. Coordinates
 are integers in `-10000000..10000000`; facing is north/south/east/west. Roles are
 `npc`, `player`, `police`. Actor flags `protected`, `ambient`, `can_report` and
-`available` default to false, true, true and true respectively.
+`available` default to false, true, true and true respectively. `visible` defaults true and gates world encounters.
 
 Every frame requires `at_ms` and an event. Optional `actors` and `context` replace
 the **entire** snapshot for that frame; omitted values use the root defaults,
@@ -53,7 +53,7 @@ clock and clears memory. Large gaps also clear memory.
 
 Context accepts `mission_active`, `cutscene_active`, `menu_open`, all default
 false. Only `mode: standalone` runs. `offline`, `online`, and `unknown` modes
-block and clear work: there is no native offline adapter in this release.
+block and clear work: these input labels do not execute the separate native social adapter.
 
 ## Events and details
 

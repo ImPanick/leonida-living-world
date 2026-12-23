@@ -1,110 +1,121 @@
-# Ambient world
-
-Run the expanded simulation through its real entry point:
+# Offline ambient world
 
 ```sh
-python3 -m leonida_living_world world examples/world/dealer_stash.json --config configs/world.toml --check
-python3 -m leonida_living_world world examples/world/quiet_life.json --config configs/world.toml
+python3 -m leonida_living_world world examples/world/burglary_interception.json --config configs/world.toml --check
+python3 -m leonida_living_world world examples/world/quiet_life.json --config configs/world.toml --check
 ```
 
-Every report says `standalone_synthetic` and `native_verified: false`. Encounters
-and actor intentions are data, not tasks executing in a game. The world owns no
-NPC, vehicle, weapon, item model, animation, map or game save.
+Reports are `standalone_synthetic`, `native_verified: false`. They are inert data,
+separate from the native [social adapter](native-adapter.md). Demonstration
+fixtures deliberately accelerate selected categories to make branches repeatable;
+they are not the default world rates or observations of GTA VI.
 
-## Profiles and variety
+## Rare, contextual opportunities
 
-Four original fictional profiles ship: Meadow Arcade (community/pedestrian
-activity), Lantern Quay (quiet traffic/help activity), Cinder Yard (mixed life
-and fictional offenses, more active at night), and Rivet Market (daytime social
-activity with a different fictional crime mixture). They are not game locations.
-Supply 1..16 profiles, or omit `districts` to use these defaults. A profile has:
+The four authored schematic profiles are Meadow Arcade (affluent residential
+social/help), Lantern Quay (quiet commercial traffic/help), Cinder Yard (mixed
+ordinary life with relatively more fictional crime), and Rivet Market (daytime
+social/commercial mix). None is a game location. Meadow and Lantern have lower,
+**nonzero** crime weights. Ordinary life accounts for over 80% of their authored
+clear-afternoon event-weight distributions, including the higher-crime profiles.
 
-| Field | Meaning |
-| --- | --- |
-| id, revision, label | Internal fiction ID, increasing revision 1..1000000, printable label <=100 characters |
-| gang_area | Explicit authored fictional scene flag; required for nonzero crime weights |
-| activity | Base opportunity chance 0..10000 |
-| weights | Category integer weights 0..1000; omitted categories have weight zero |
-| time_percent | morning/afternoon/evening/night multipliers 0..1000%, default 100 |
-| weather_percent | clear/rain/storm multipliers 0..1000%, default 100 |
+A profile has `id`, increasing `revision`, printable `label`, `activity` 0..10000,
+category `weights` 0..1000, time/weather percentage multipliers 0..1000, `locations`
+(1..4 of residential/commercial/public/industrial), and `regional_weights` for
+actor archetypes. `gang_area` is an authored fictional setting flag used by the
+explicit dealer-mugging choice; it is no longer required for ordinary crime
+weights. Supply 1..16 validated profiles or omit `districts` for the defaults.
 
-The environment supplies district, density 0..100, time band and weather. Chance
-is `min(10000, activity*density*time_percent*weather_percent/1000000)`, floored to
-an integer. Night also increases crime category weights by 50% and reduces
-greeting/gathering weights to 60%; rain/storm favors shelter/help/breakdowns,
-reduces gatherings/deals to 25%, and other weights to 80%. These are explicit
-fictional policy choices. Zero density, zero activity or no willing local pair
-produces quiet. The scheduler never substitutes uniform random encounters.
+Authored base activities are 120/100/240/180 chances per 10,000. With density 50,
+clear afternoon and the default five-second interval, that is respectively
+0.6/0.5/1.2/0.9% of opportunities before cooldowns, budgets or actor eligibility.
+Most opportunities produce nothing. No fixed scene is installed at any location.
 
-Categories are `greeting`, `argument`, `gathering`, `lost_property`, `breakdown`,
-`help`, `pedestrian_yield`, `pedestrian_pause`, `traffic_yield`,
-`traffic_courtesy`, `shelter`, `fictional_deal`, `theft`, `mugging`, `robbery`.
-Arguments end in disengagement without assault. Gatherings require three actors.
-Traffic and breakdown initiators require a supplied driver role; traffic pairs
-require two drivers. Pedestrian scenes require a pedestrian initiator. Movement
-and shelter actions are proposals without guessed routes. Fictional exchanges
-contain only abstract token transfers, with no real-world crime instructions.
+The environment supplies district, density 0..100, time (morning/afternoon/evening/night),
+weather (clear/rain/storm), focus coordinates in millimetres, and known/visible
+scene flags. The focus is an observer region, not a compulsory player target.
+Chance is the floored `min(10000, activity*density*time_percent*weather_percent/1000000)`.
+Night multiplies crime weights by 150% and greeting/gathering by 60%. Rain/storm
+multiplies shelter/help/breakdown by 180%, gathering/deal by 25%, and other
+weights by 80%, floored to integers with a minimum of one for a positive enabled category. Explicit opt-out/location zeros remain zero. Zero density/activity or crime opt-out
+prevents the corresponding events.
 
-## Independent intentions and lifecycle
+Each interval permits at most one draw, with no catch-up burst. Default gates:
+10-second global cooldown, 45-second district cooldown, 120-second district crime
+cooldown, at most three random starts in a sixty-second window, eight active
+encounters globally/four per district. Quiet areas use different mixtures rather
+than uniform encounters. Participants must be visible and within the configured
+0..60-metre observation range, as well as within six metres of each other.
+Unknown visibility blocks new work and cancels pending outcomes. Explicit player
+continuations may bypass random-event cooldowns, but not entity/concurrency,
+locality, protection or completion checks. See [configuration](configuration.md).
 
-Each intention references an exact actor generation and district, an archetype
-(`social`, `private`, `helpful`, `hurried`, `commuter`, `opportunist`, `dealer`,
-`buyer`), willingness 0..100 and mobility `pedestrian` or `driver`. Optional bag
-bindings are `pocket`, `stock`, `stash`, `property_bag`. Bindings must match
-existing inventory ownership and bag purpose. Willingness is eligibility for
-ambient simulation participation, not a legal judgment about a fictional act.
+## NPC agency and categories
 
-Each actor has its own seeded goal stream, clamped need, mood and cooldown.
-Preferences affect participation; only dealer/buyer pairs form a fictional deal,
-and only opportunist initiators generate theft/mugging/robbery. All can still
-participate in ordinary life. Automatic scheduling selects NPCs exclusively;
-players/police are never auto-assigned as encounter participants. Current actors
-must be available, ambient, unprotected, within 6 m of each other and in the same
-authored district. A global seeded integer stream selects opportunities and
-weighted participants in stable order. Same seed/input/order of frames is
-repeatable, including across actor-list reordering.
+Each intention names an exact actor generation, district, archetype, willingness
+0..100 and mobility pedestrian/driver. Archetypes: social, private, helpful,
+hurried, commuter, opportunist, dealer, buyer, resident, visitor, worker.
+Optional `home_district` refers to an existing fictional profile; supplied visitors
+can arrive from a different higher-crime profile. The engine never spawns or
+infers a real-world demographic. Regional weights bias local role selection;
+supplied roles retain a minimum nonzero regional factor so omission does not
+invalidate an explicitly supplied actor. Per-actor seeded goals/need/mood and
+cooldowns remain independent. Optional bag bindings retain ownership/type checks.
 
-Scenes last 2–8 seconds, then complete, fail, or cancel. Participants cool down
-and local intent state changes. Completion rechecks the whole participant set,
-roles, district revision, bindings, availability, generations and locality.
-Protected actors, mission/cutscene/menu/unknown/native contexts, slot/session
-changes, disappearance, profile changes and large time jumps cancel pending
-work. No completion award occurs through these interruptions. Already committed
-inventory remains conserved and its receipts remain retained.
+Life categories: greeting, argument, gathering, lost_property, breakdown, help,
+pedestrian_yield, pedestrian_pause, traffic_yield, traffic_courtesy, shelter.
+Fictional crime categories: fictional_deal, theft, mugging, robbery,
+residential_burglary, commercial_burglary, breaking_and_entering. Crimes use
+abstract labels/outcomes without actionable real-world methods. Residential and
+commercial burglary require their corresponding location profile. Driver and
+pedestrian roles gate relevant life categories; gatherings require three NPCs.
+Only opportunists initiate property crimes; dealer/buyer roles gate exchanges.
+Player and police actors are never selected as random participants.
 
-## World JSON
+Every active encounter revalidates roles, availability, exact generations,
+bindings, district revision, visibility/locality and protected context before its
+2..8-second completion. Disappearance, mission/menu/cutscene, session/slot change,
+unknown/native/online context and large time gaps cancel pending work. Cancelled
+props return to reserve. A reset also establishes a quiet recovery interval.
+Witnesses use consistent sight/hearing rules; hearing alone does not identify a
+suspect. Calls and finite investigation proposals target the observed offender,
+NPC or player. The engine does not invent pursuit/arrest or combat outcomes.
 
-The format is separate from v1 manual event scenarios. See `examples/world/` for
-complete original fixtures. Root fields are `schema_version: 2`, `name`, `seed`
-(unsigned 64-bit integer), `context`, `actors`, `intentions`, `environment`,
-optional `districts`, optional initial `bags`, `frames`, optional `expectations`.
-Files are at most 1 MiB, with <=4096 frames, <=64 actors/intentions/bags.
+## Voluntary outcomes
 
-Each frame needs `id` and `at_ms`. Optional complete overrides are `context`,
-`actors`, `intentions`, `environment`; omission uses root defaults. An `update`
-replaces one existing district with a strictly newer profile. A replay of the
-same update/frame is idempotent. The `request` field holds an abstract player
-choice. Unknown fields and self-declared native/completion proof are rejected.
+`request` includes `kind`, a player-generation `actor`, and either dealer `target`
+or original `encounter` id. Ignoring and helping never force combat.
 
-The `--check` option compares manually specified `expectations.summary` counts
-and `expectations.bags` item balances. Reports include all steps, lifecycle/rule
-effects, intentions, state/work counts and before/after inventory. They do not
-present these synthetic outputs as an unmodified-game baseline.
+| Choice | Robbery | Burglary |
+| --- | --- | --- |
+| ignore | Leaves the scene and original evidence alone | Unclaimed encounter props return on expiry/completion |
+| help_victim | Active scene cancels without payment; completed property loss may be restituted | Active scene cancels, returns prop reserve, no player award |
+| rob_robber | Requires committed property claim; separate player-attributed offense | Active scene branches to a new player-attributed abstract robbery; optional isolated prop receipt after validation |
+| intercept_loot | Unavailable | Active scene branches to a noncombat recovery; optional isolated prop receipt after validation |
 
-## Voluntary player branches
+`dealer_mugging` remains an explicit fictional-gang-area choice. Its standalone
+atomic adapter can move existing fictional contraband into an existing synthetic
+stash after completion. No native game award is authorized by that proof.
 
-`request` has `kind`, `actor` (a player generation), and either a `target` for
-`dealer_mugging` or an original `encounter` ID for the other choices:
+Burglary **never uses player stash, mission valuables, saved rewards or other
+inventory bags as a source**. A separate finite pool starts with 64 synthetic
+encounter tokens. At most eight are in escrow; receipts cap at 128 and never
+evict. Reserve + escrow + awards always equals initial stock. An interception
+revalidates the player and original NPC generations for two seconds, then records
+one synthetic receipt; retries cannot duplicate it. Inventory-off and encounter
+loot-off gates are independent. These receipts are not items in the player's
+existing stash. `NativeLootUnavailable` refuses actual game awards until a
+supported atomic completion/transfer binding is established.
 
-| Choice | Abstract outcome |
-| --- | --- |
-| dealer_mugging | Explicit request in an eligible fictional gang area; on verified simulated completion, one existing fictional token moves from dealer stock to the existing player's stash |
-| ignore | Observe/ignore an original robbery; no reward or change to its evidence |
-| help_victim | Before loss completes, voluntarily deescalate/cancel it; after a committed loss, propose verified restitution to the original victim; no player payment or forced combat |
-| rob_robber | Requires a committed original property claim; a new player-attributed robbery moves that existing claim into the player's existing stash on completion |
+## Input and reports
 
-Helping never accuses the player or clears the original offender's report.
-Secondary robbery has its own victim/witness/police chain; returning property
-later does not erase that offense. The original victim's ownership claim follows
-the transferred fictional units until restitution. Missing stash, full capacity,
-stale revisions, absent participants or consumed claims refuse transfer.
+World JSON uses `schema_version: 2`, name, seed (unsigned 64-bit), context,
+actors, intentions, environment, optional districts/bags, frames, expectations.
+At most 1 MiB, 4096 frames, 64 actors/intentions/bags, sixteen profiles. Unknown
+fields and caller-asserted native completion are rejected. Each frame has id and
+at_ms; complete overrides use root defaults when omitted, not prior frame values.
+`update` replaces an existing profile with a higher revision; same-frame replay
+is idempotent. `--check` compares explicit summary and bag expectations.
+Reports include lifecycle/rules, work/state counts, independent goals, inventory
+balances and separate encounter-loot conservation. They are not vanilla-game
+baseline measurements.

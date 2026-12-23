@@ -1,11 +1,12 @@
-include .gitignore .gitattributes .githooks/pre-commit
+include .gitignore .gitattributes .githooks/pre-commit NOTICE.md
 include .github/workflows/ci.yml
 recursive-include configs *.toml
 recursive-include docs *.md
 recursive-include examples *.json
 recursive-include tools *.py
 recursive-include tests *.py
+recursive-include native *.cpp *.hpp *.h
 prune .development
 prune .git
 prune .venv
-global-exclude *.private.* *.zip *.tar.gz *.pyc *.sqlite3 *.sqlite3-journal *.sqlite3-wal *.sqlite3-shm
+global-exclude *.private.* *.zip *.tar.gz *.pyc *.sqlite3 *.sqlite3-journal *.sqlite3-wal *.sqlite3-shm *.asi *.dll *.lib *.exe *.pdb *.bundle

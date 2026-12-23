@@ -49,7 +49,8 @@ def setup():
 def step(world, actors, intents, profiles, i):
     profile = profiles[i // 40 % len(profiles)]
     environment = Environment(profile.id, 75, ("morning", "afternoon", "evening", "night")[i // 100 % 4],
-                              ("clear", "rain", "storm")[i // 80 % 3])
+                              ("clear", "rain", "storm")[i // 80 % 3],
+                              focus_x_mm=profiles.index(profile)*200000)
     return world.step(f"f{i}", Scene("world-benchmark", "benchmark-slot"), actors, intents, environment, i * 500)
 
 

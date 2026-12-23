@@ -10,6 +10,7 @@ ambient = true
 crime_events = true
 inventory = true
 victim_behavior = true
+encounter_loot = true
 
 [world]
 max_active = 8
@@ -17,5 +18,12 @@ max_per_district = 4
 max_history = 128
 max_seen_frames = 128
 replay_ttl_ms = 30000
-interval_ms = 1000
+interval_ms = 5000
 actor_cooldown_ms = 15000
+global_cooldown_ms = 10000
+district_cooldown_ms = 45000
+crime_cooldown_ms = 120000
+event_window_ms = 60000
+max_starts_per_window = 3
+min_distance_mm = 0
+max_distance_mm = 60000

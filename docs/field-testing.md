@@ -7,7 +7,7 @@ python3 -m leonida_living_world field-card --case greetings --output greeting-ca
 ```
 
 Available cases: `greetings`, `sidewalk`, `collision`, `witnesses`, `protection`,
-`ambient`, `robbery`, `stash`.
+`ambient`, `robbery`, `stash`, `burglary`, `rarity`.
 Each card starts `NOT_RUN` with null observations and measurement values. The
 release contains no actual native baseline. Do not replace an unknown value with
 a prediction from the simulator.
@@ -28,6 +28,8 @@ Use PASS, FAIL, INCONCLUSIVE or NOT_RUN with deviations and safety skips.
 | F05 protection | Interrupt with protected actors, mission/menu/cutscene, slot/load, time jump, disappearance and unknown/online mode. Record skipped work, resource cleanup and save/quest integrity separately. |
 | F06 ambient | Paired fictional district/context runs with recorded seed, density/time/weather, intentions, concurrency and cooldown; distinct quiet-area distributions. |
 | F07 robbery choices | Ignore, voluntary help, secondary robbery and restitution; record each offender/witness/police attribution and prohibit forced combat or minted help rewards. |
+| F09 burglary | Ignore/help/intercept with finite isolated props; verify player/mission bags unchanged, cancellation cleanup and once-only synthetic award. |
+| F10 rarity | Large fixed-seed district distributions, affluent crime lower but nonzero, density off, visibility and cooldown/budget gates; no constant scenes. |
 | F08 stash | Existing-bag transfer through stale/full/missing/protected/cancel/retry/reopen cases; total conservation and single completion consumption. Native behavior remains NOT_RUN. |
 
 Compare at least three fresh baseline/candidate pairs, counterbalance order, and

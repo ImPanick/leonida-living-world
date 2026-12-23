@@ -1,4 +1,4 @@
-"""Offline validation for original standalone code; never a native game check."""
+"""Offline source, simulation and package checks; never a game runtime check."""
 
 from __future__ import annotations
 
@@ -7,6 +7,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shutil
 import subprocess
 import sys
 import tarfile
@@ -49,6 +50,10 @@ def audit():
     seen = set()
     revisions = git("rev-list", "--all").decode().splitlines()
     for revision in revisions:
+        identity = git("show", "-s", "--format=%an%n%ae%n%cn%n%ce", revision).decode().splitlines()
+        if len(identity) != 4 or identity[0] != "ImPanick" or identity[2] != "ImPanick" or any(
+                email != "171999063+ImPanick@users.noreply.github.com" for email in (identity[1], identity[3])):
+            raise ValueError("public commit attribution is not the authorized handle/no-reply identity; values suppressed")
         records = git("ls-tree", "-r", "-z", revision).split(b"\0")
         for record in records:
             if not record:
@@ -72,8 +77,11 @@ def audit():
     if not license_text.startswith("MIT License\n") or "THE SOFTWARE IS PROVIDED" not in license_text:
         raise ValueError("standard MIT license missing")
     readme = (ROOT / "README.md").read_text().lower()
-    if "standalone" not in readme or "not a playable mod" not in readme:
-        raise ValueError("README must describe the actual standalone prototype status")
+    headings = re.findall(r"^## (.+)$", readme, re.MULTILINE)
+    if headings != ["what is it?", "what does it do?", "how to use it in the game?", "how to install it?"]:
+        raise ValueError("README must retain the four concise player sections")
+    if "experimental" not in readme or "runtime validation is pending" not in readme or len(readme.split()) > 200:
+        raise ValueError("README must be brief and factual about unverified runtime status")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     uses = re.findall(r"uses:\s*(\S+)", workflow)
     if not uses or any(not re.fullmatch(r"actions/(checkout|setup-python)@[0-9a-f]{40}", action) for action in uses):
@@ -106,6 +114,10 @@ def tests(root=ROOT):
     if reports[0] != reports[1]:
         raise ValueError("report bytes depend on interpreter hash seed")
     print("Cross-process deterministic report bytes verified")
+    if shutil.which("g++"):
+        run([sys.executable, root / "tools/native_build.py", "test"], cwd=root)
+    else:
+        print("Native C++ policy fixtures skipped: g++ unavailable")
 
 
 def extracted():

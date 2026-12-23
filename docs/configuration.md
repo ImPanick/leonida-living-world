@@ -85,9 +85,16 @@ than exposed as arbitrary aggression settings.
 | max_per_district | 4 | 1..4 encounters per district |
 | max_history | 128 | 1..128 terminal encounters |
 | max_seen_frames | 128 | 1..128 recent frame fingerprints |
-| interval_ms | 1000 | 250..60000; one random opportunity per interval |
+| interval_ms | 5000 | 250..60000; one random opportunity per interval |
 | replay_ttl_ms | 30000 | interval..120000 |
 | actor_cooldown_ms | 15000 | interval..120000 |
+| global_cooldown_ms | 10000 | 0..600000; random starts only |
+| district_cooldown_ms | 45000 | 0..600000; per-area random starts |
+| crime_cooldown_ms | 120000 | 0..600000; per-area random crime |
+| event_window_ms | 60000 | interval..600000 |
+| max_starts_per_window | 3 | 1..16 random starts in window |
+| min_distance_mm | 0 | Nonnegative exclusion radius |
+| max_distance_mm | 60000 | Greater than min, <=100000 |
 
 An actor belongs to at most one active encounter. Pending completions and police
 timers continue under input backpressure. Explicit voluntary branch requests can
@@ -98,3 +105,17 @@ The standalone transaction ledger retains at most 512 authorizations/operations
 and never evicts receipts to accept a new award. Native rewards have no enabling
 configuration switch. The original explicit v1 `crime` input remains governed by
 `witnesses`; `crime_events` gates generated and requested world scenes.
+
+## Encounter props and native controls
+
+`encounter_loot` defaults false, requires `crime_events`, and enables only the
+isolated synthetic burglary prop pool. It cannot authorize native awards or
+change existing player/mission bags. Set `ambient = false` with its dependent
+features off to disable scheduling; set environment density zero to stop random
+starts while existing scenes resolve. Set `crime_events` and `encounter_loot`
+false together to disable generated crime.
+
+These TOML settings configure the Python CLI only. The native add-on uses its
+PageUp menu: per-load enable (off initially), ambient/social and greeting toggles,
+and density Off/Rare/Occasional. There is no native crime/reward enabling switch.
+See [native adapter](native-adapter.md) for exact constants and safety gates.

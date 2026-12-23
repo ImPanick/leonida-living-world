@@ -1,44 +1,71 @@
-# Installation
+# Installation and removal
 
-Extract the public source archive and open a terminal in `leonida-living-world`.
-Python 3.11+ is required. Run `python3 -m leonida_living_world --help`. On systems
-where Python is named `python` or `py`, substitute that command. The source tree
-can run directly without pip, network access or any game installation.
+## Build the experimental add-on
 
-For an optional isolated package installation:
+The documented build path is Linux with Python 3.11+, `g++`, and Zig 0.13.0.
+Create a virtual environment in a fresh source checkout, then run:
 
 ```sh
 python3 -m venv .venv
-.venv/bin/python -m pip install .
-.venv/bin/living-world --help
+.venv/bin/python -m pip install ziglang==0.13.0
+.venv/bin/python tools/native_build.py fetch-sdk --sdk build/sdk
+.venv/bin/python tools/native_build.py test --sdk build/sdk
+.venv/bin/python tools/native_build.py build --sdk build/sdk
 ```
 
-On Windows use `.venv\Scripts\python.exe` and
-`.venv\Scripts\living-world.exe`. Building a package needs pip and setuptools
-77+; build isolation may download packaging tools. Runtime uses only the Python
-standard library, including SQLite support (`sqlite3`). For an offline build with packaging tools already installed:
+Fetching checks the pinned official 0.16.0 release SHA-256 and extracts only the
+public SDK headers and import library into ignored `build/sdk`. It does not
+install or execute ViceHook. Subsequent fixture tests and compilation run offline.
+If you already have the exact SDK, use its directory as `--sdk`; all five files
+must match the pinned release bytes. A changed SDK fails rather than silently
+building against different signatures. Output: `build/native/LeonidaLivingWorld.asi`.
+
+With an authorized offline story installation already configured for ViceHook
+0.16.0 and a compatible menu host, close the game and copy **only** this `.asi`
+beside the existing `ViceHook.dll` in that installation's mods directory. This
+placement follows the upstream [manual plugin installation contract](https://github.com/0x000NULL/vicehook/blob/b0992801087c635fb814ad86db1603e0095e791e/docs/INSTALL.md).
+No script here discovers a game directory or installs dependencies into one.
+Restart, press PageUp, enable offline story social encounters, and close the menu.
+PageDown requests a nearby greeting. Menu toggles control greetings, ambient
+social pairs and Off/Rare/Occasional frequency. Settings reset on reload.
+
+To update, close the game and replace only `LeonidaLivingWorld.asi` with the
+newly built version. To uninstall, close the game and remove only that file.
+Other mods and the SDK/loader remain under their own installation instructions.
+No native persistence or save migration is used. See the
+[adapter contract](native-adapter.md) for the supported slice and unverified
+runtime acceptance. The build is not a runtime certification.
+
+## Offline CLI
+
+Python 3.11+ with SQLite can run the source directly:
 
 ```sh
-python3 -m pip wheel --no-build-isolation --no-deps --wheel-dir /tmp/living-world-wheels .
+python3 -m leonida_living_world --help
+python3 -m leonida_living_world world examples/world/burglary_interception.json --config configs/world.toml --check
 ```
 
-Install the resulting wheel in your environment with `pip install --no-index
---no-deps /path/to/the-wheel.whl`. Example scenarios and configuration remain in
-the source tree; pass their paths explicitly when running the installed command
-from another directory. No installer discovers game folders or edits profiles.
+These commands simulate rules and cannot load the add-on or change a game.
+Optional package install in a separate virtual environment:
 
-To update, keep your own scenario/configuration/report files outside the source
-tree, extract a fresh release, and repeat installation in the same virtual
-environment. No automatic migration is needed: state is session-only and schema
-version 1 is checked explicitly. Unsupported input versions fail before output.
+```sh
+python3 -m venv .venv-cli
+.venv-cli/bin/python -m pip install .
+.venv-cli/bin/living-world --help
+```
 
-Version 0.2 preserves the v1 manual-scenario commands and adds a separate v2
-`world` command. A 0.1-to-0.2 package upgrade uses the same installation flow;
-there is no native save or NPC-state migration. Standalone SQLite journals use
-their own schema v1 and refuse unknown schemas instead of modifying them.
+On Windows substitute `.venv-cli\Scripts\python.exe` and
+`.venv-cli\Scripts\living-world.exe`. Building needs setuptools 77+; runtime uses
+only the standard library. For an offline build with packaging tools installed,
+use `python3 -m pip wheel --no-build-isolation --no-deps --wheel-dir /tmp/living-world-wheels .`,
+then `pip install --no-index --no-deps /path/to/the-wheel.whl` in the target venv.
+Examples and configuration stay in the source tree; pass explicit paths when
+using an installed console elsewhere.
 
-Uninstall with `.venv/bin/python -m pip uninstall leonida-living-world`, or remove
-the disposable virtual environment. Direct-source use needs no uninstall: remove
-only the extracted project folder. Separately saved JSON reports and user files
-are yours; uninstall does not remove them. No native game files or saves are
-created or altered.
+CLI modules default off; `configs/world.toml` opts in for synthetic fixtures.
+Input schema v1 (manual) and v2 (world) remain separate. SQLite schema v1 refuses
+unknown versions; there are no native save migrations. Preserve your reports
+and scenarios outside the checkout when upgrading. Uninstall with
+`.venv-cli/bin/python -m pip uninstall leonida-living-world`, or remove that
+virtual environment. Separately saved reports and synthetic journals are retained.
+Direct-source use is removed by deleting its extracted directory.

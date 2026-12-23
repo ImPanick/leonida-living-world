@@ -47,7 +47,7 @@ class DistrictTests(unittest.TestCase):
         self.assertEqual(district.effective(Environment("d", 0), True)[0], 0)
         self.assertEqual(district.effective(Environment("d", 100), False)[1]["fictional_deal"], 0)
 
-    def test_authored_quiet_areas_have_distinct_noncrime_mixtures(self):
+    def test_authored_quiet_areas_have_distinct_life_mixtures(self):
         profiles = authored_profiles()
         mixtures = []
         for district in profiles[:2]:
@@ -59,7 +59,7 @@ class DistrictTests(unittest.TestCase):
                     selected = stream.weighted(weights)
                     counts[selected] = counts.get(selected, 0) + 1
             self.assertTrue(counts)
-            self.assertFalse(set(counts) & set(CRIME))
+            self.assertGreater(sum(v for k, v in counts.items() if k not in CRIME), sum(v for k, v in counts.items() if k in CRIME))
             mixtures.append(counts)
         self.assertNotIn("traffic_courtesy", mixtures[0])
         self.assertIn("traffic_courtesy", mixtures[1])
@@ -73,7 +73,7 @@ class DistrictTests(unittest.TestCase):
         self.assertEqual(registry.get("d").activity, 500)
         with self.assertRaises(ValueError):
             registry.replace(profile)
-        for kwargs in ({"weights": {"robbery": 1}}, {"activity": True}, {"weights": {"unknown": 1}},
+        for kwargs in ({"locations": ["unknown"]}, {"activity": True}, {"weights": {"unknown": 1}},
                        {"weather_percent": {"rain": 1001}}, {"label": "invalid\nlabel"}):
             with self.assertRaises(ValueError):
                 District(**{**{"id": "d", "revision": 1, "label": "Fictional"}, **kwargs})
@@ -117,7 +117,7 @@ class WorldTests(unittest.TestCase):
             pedestrian_intents = [replace(i, mobility="pedestrian") for i in intents]
             world.step("pedestrians", SCENE, actors, pedestrian_intents, environment, 0)
             self.assertFalse(world.active)
-            world.step("drivers", SCENE, actors, intents, environment, 1000)
+            world.step("drivers", SCENE, actors, intents, environment, 5000)
             encounter = next(iter(world.active.values()))
             self.assertEqual(world.intents[encounter.participants[0]].mobility, "driver")
 
@@ -246,7 +246,7 @@ class WorldTests(unittest.TestCase):
         world, environment = forced("robbery", Config())
         self.assertEqual(world.step("f0", SCENE, actors, intents, environment, 0)["status"], "ignored")
         self.assertFalse(world.active)
-        config = replace(NO_ITEMS, features=replace(NO_ITEMS.features, crime_events=False))
+        config = replace(NO_ITEMS, features=replace(NO_ITEMS.features, crime_events=False, encounter_loot=False))
         world, environment = forced("robbery", config)
         world.step("f0", SCENE, actors, intents, environment, 0)
         self.assertFalse(world.active)

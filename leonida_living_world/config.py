@@ -17,6 +17,7 @@ class Features:
     crime_events: bool = False
     inventory: bool = False
     victim_behavior: bool = False
+    encounter_loot: bool = False
 
     def __post_init__(self):
         if any(type(getattr(self, f.name)) is not bool for f in fields(self)):
@@ -27,6 +28,8 @@ class Features:
             raise ValueError("ambient crime_events requires ambient and witnesses")
         if self.inventory and not self.ambient:
             raise ValueError("inventory requires ambient")
+        if self.encounter_loot and not self.crime_events:
+            raise ValueError("encounter_loot requires ambient crime_events")
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,8 +81,15 @@ class WorldLimits:
     max_history: int = 128
     max_seen_frames: int = 128
     replay_ttl_ms: int = 30000
-    interval_ms: int = 1000
+    interval_ms: int = 5000
     actor_cooldown_ms: int = 15000
+    global_cooldown_ms: int = 10000
+    district_cooldown_ms: int = 45000
+    crime_cooldown_ms: int = 120000
+    event_window_ms: int = 60000
+    max_starts_per_window: int = 3
+    min_distance_mm: int = 0
+    max_distance_mm: int = 60000
 
     def __post_init__(self):
         for name, ceiling in (("max_active", 8), ("max_per_district", 4), ("max_history", 128), ("max_seen_frames", 128)):
@@ -92,6 +102,16 @@ class WorldLimits:
             raise ValueError("actor cooldown must cover the interval and be <=120000 ms")
         if type(self.replay_ttl_ms) is not int or not self.interval_ms <= self.replay_ttl_ms <= 120000:
             raise ValueError("world replay TTL must cover the interval and be <=120000 ms")
+        for name in ("global_cooldown_ms", "district_cooldown_ms", "crime_cooldown_ms", "event_window_ms"):
+            value = getattr(self, name)
+            if type(value) is not int or not 0 <= value <= 600000:
+                raise ValueError(f"{name} must be 0..600000 ms")
+        if self.event_window_ms < self.interval_ms:
+            raise ValueError("event budget window must cover the scheduling interval")
+        if type(self.max_starts_per_window) is not int or not 1 <= self.max_starts_per_window <= 16:
+            raise ValueError("max_starts_per_window must be 1..16")
+        if type(self.min_distance_mm) is not int or type(self.max_distance_mm) is not int or not 0 <= self.min_distance_mm < self.max_distance_mm <= 100000:
+            raise ValueError("encounter distance range must be 0 <= min < max <=100000 mm")
 
 
 @dataclass(frozen=True, slots=True)

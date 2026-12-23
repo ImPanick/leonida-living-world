@@ -1,25 +1,25 @@
-# Current feature support
+# Feature support
 
-All behavior below is standalone synthetic simulation. No native runtime claim
-is made, and no Rockstar asset or proprietary code is bundled.
+The native add-on and offline CLI are separate entry points. The
+[adapter contract](native-adapter.md) gives exact SDK and runtime limitations.
 
-| Feature | Implemented behavior | Limit |
+| Feature | Native add-on | Offline rules |
 | --- | --- | --- |
-| Social | Varied original greetings, directions, refusal, argument disengagement | Caller-supplied context, no voice/animation |
-| Pedestrians | Space requests, wait/detour proposals, yield/pause/shelter scenes | No navigation executor or game geometry |
-| Traffic | Evidence-based collision responsibility, driver yield/courtesy/breakdown scenes | Supplied driver roles/facts, no vehicle spawning |
-| Districts | Four distinct authored profiles, supplied weights, revision updates, density/time/weather | Fictional schematic locations only, <=16 profiles |
-| Independent NPC life | Per-actor goal stream, need, mood, readiness, reservations and cooldown | <=64 actors; session-scoped local state |
-| Crime | Abstract NPC fictional exchanges, theft, muggings and separate robberies | Opt-in authored gang areas; no crime tactics/forced combat |
-| Player choice | Ignore, voluntary help/restitution, explicit dealer mugging, secondary robbery | Existing local participants only; player never selected automatically |
-| Witnesses | Sight/hearing distinction, delayed reporting, dedupe and generation guards | Synthetic 2D perception; no native identity proof |
-| Police | Fair NPC/player attribution, one finite existing local response per incident | No spawning, forced attacks, arrests or wanted-level changes |
-| Victims/aftermath | Assistance/loss reports, concern, aid, apology, preserved evidence and mood | Inert proposals; no automatic combat |
-| Inventory | Atomic conserved exchanges/loss/recovery into existing synthetic bags | No native stash/rewards; journal saturation fails closed |
-| Recovery | Ownership claim follows secondary loss, once-only restitution | Whole fungible unit claims; no unique asset persistence |
-| Protection | Quest/menu/cutscene/mode/slot/generation/profile checks and cancellation | Simulator checks only; native protection unverified |
+| Greetings | Timed facing + authored subtitle requests; five-second actor cooldown | Varied greetings, refusal, directions and harmless repetition cases |
+| NPC social pairs | Rare bounded facing/subtitle requests between idle NPCs | Greetings, arguments, gatherings, help, lost property |
+| District variety | No verified map/district integration | Four original profiles, supplied revisions, regional preferences/home districts |
+| Ambient frequency | Off/Rare/Occasional menu control | Rare base rates, density/time/weather, global/area/crime cooldowns, window and concurrency budget |
+| Sidewalk/traffic | No navigation executor | Space requests, wait/detour, fair collision responsibility, yield/breakdown/courtesy |
+| Crime | Disabled | Abstract NPC deals, theft, muggings, robberies, residential/commercial burglary and breaking-and-entering |
+| Agency | Manual greeting or ambient NPC scenes | Ignore, help, secondary robbery/restitution, optional synthetic interception; no forced combat |
+| Witness/police | No verified crime/offender integration | Consistent sight/hearing attribution, delayed calls and existing local officer investigation proposals |
+| Pursuit/arrest | Disabled | No invented native pursuit/arrest outcome |
+| Stash | Native transfers refused | Conserved atomic existing-bag SQLite consequences, recovery and durable idempotency |
+| Burglary loot | Native awards refused | Isolated finite encounter props, once-only synthetic receipts, cleanup; no saved/player/mission loot debit |
+| Protection | Documented context/entity gates, revalidation, bounded timed requests | Session/slot/generation/profile/quest safeguards and cancellation |
 
-The v1 manual fixtures and CLI remain available for narrow rule testing. The v2
-world fixtures add bounded scheduling and atomic outcomes. Actual game baseline,
-native API compatibility, task ownership/restoration, navigation, native stash
-proof, save/quest integrity and real frame cost all remain unmeasured.
+No game runtime, task completion, quest/save integrity or native frame cost was
+verified here. Default-disabled native modules require explicit per-load enabling.
+All CLI features default off. Extended setup and controls are in
+[installation](installation.md), [user guide](user-guide.md) and
+[ambient world](ambient-world.md).

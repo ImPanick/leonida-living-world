@@ -18,3 +18,11 @@ dist/
 *.sqlite3-journal
 *.sqlite3-wal
 *.sqlite3-shm
+*.asi
+*.dll
+*.lib
+*.exe
+*.o
+*.obj
+*.pdb
+*.bundle

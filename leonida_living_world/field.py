@@ -42,6 +42,17 @@ CASES = {
         "action": "Compare verified standalone transfers through retry, capacity, revision conflict, cancellation, reopen and restitution.",
         "acceptance": ["Conservation, existing stash only, one operation per completion, native capability unavailable."],
     },
+    "burglary": {
+        "id": "F09", "actions_ms": [],
+        "action": "In the offline fixture compare ignore, voluntary help and timed synthetic interception across residential/commercial profiles and protected transitions.",
+        "acceptance": ["Player and mission inventory unchanged; finite encounter props conserved, once-only synthetic receipts, cancellation cleanup.",
+                       "Native burglary and rewards unavailable; no actual game baseline is implied."],
+    },
+    "rarity": {
+        "id": "F10", "actions_ms": [],
+        "action": "Compare large fixed-seed opportunities across authored districts and repeat with density zero, cooldowns and unavailable visibility.",
+        "acceptance": ["Ordinary life predominates; affluent crime lower but nonzero; no catch-up burst or mandatory player focus."],
+    },
 }
 
 
