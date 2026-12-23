@@ -2,31 +2,25 @@
 
 ## What is it?
 
-A living-world mod project aimed at making Leonida feel inhabited: ordinary life dominates, trouble happens occasionally, people react to one another, and you choose when to get involved. The current SDK adapter is experimental.
+A livelier Leonida where NPCs have their own lives—and you decide whether to walk past or step in. An experimental living-world mod project.
 
 ## What does it do?
 
-**Current SDK adapter**
+**Experimental** features await in-game validation. **Offline model** means simulated only, not gameplay yet.
 
-- Rare, staged NPC exchanges: greetings, disagreements, small groups, offers of help, and courtesy pauses.
-- Player-calibrated social areas, time/rain weighting, density controls and cooldowns. Offer nearby help or let the NPCs continue without you.
+- **NPCs carry on without you** *(experimental)* — staged exchanges, disagreements, small groups, offers of help and courtesy pauses.
+- **Different areas, different rhythms** *(experimental; wider districts modeled offline)* — social profiles, time/rain weighting, density controls and cooldowns keep encounters rare and varied.
+- **Trouble between NPCs** *(offline model)* — fictional drug deals, theft, muggings, robberies, home/shop burglaries and break-ins.
+- **Cops respond to NPC offenders too** *(offline model)* — witnesses report what they saw or heard; police investigate fairly. Pursuit/arrest integration is planned.
+- **Walk past or step in** — optional social help *(experimental)*; help victims, intercept, rob fictional robbers, or recover/return property *(offline model)*.
+- **Encounter loot protects your progress** *(offline model)* — isolated encounter-owned items and once-only transfer rules keep original player and quest valuables out of the loot pool.
 
-**Modeled offline — awaiting native game bindings**
-
-- District-specific ambient life, regional NPC roles, gatherings, lost property, breakdowns, pedestrian behavior and traffic courtesy.
-- Rare NPC-to-NPC fictional deals, theft, muggings, robberies, residential/commercial burglary and breaking-and-entering. Affluent district profiles have lower, nonzero crime.
-- Witness reports and fair police investigation rules for NPC offenders as well as the player, based on what witnesses actually saw or heard.
-- Choices to ignore, intervene, intercept, rob fictional robbers, or recover/return encounter property. Isolated burglary loot and once-only transfer rules are modeled without consuming player or quest valuables.
-- Configurable density, district weights, cooldowns, event budgets and optional modules.
-
-**Planned game integration:** bring the modeled crime, witnesses, cops responding to NPCs, pursuit/arrest outcomes and verified existing-stash rewards into the game through supported interfaces. These are not live gameplay features yet.
-
-See the [full feature overview and status](docs/features.md).
+[Full feature overview and development status](docs/features.md).
 
 ## How to use it in the game?
 
-**PageUp** opens Living World: enable offline story social encounters, choose density, and optionally capture your current area with a social profile. **PageDown** greets an idle NPC. Use the contextual prompt or **End** to offer help in an eligible social scene; **Home** dismisses the prompt while NPCs continue. Areas reset on reload.
+**PageUp:** enable offline story social encounters, choose density and optionally capture a social area. **PageDown:** greet an idle NPC. **End/context prompt:** offer help in an eligible social scene. **Home:** dismiss the prompt while NPCs continue. Areas reset on reload.
 
 ## How to install it?
 
-[Build the add-on](docs/installation.md), then, with the game closed, copy `LeonidaLivingWorld.asi` beside your existing `ViceHook.dll` and menu host. Restart to load; remove that `.asi` with the game closed to uninstall. Targets ViceHook 0.16.0 and 0.31.0; runtime validation is pending. [Compatibility](docs/compatibility.md).
+[Build the add-on](docs/installation.md) for ViceHook **0.16.0 or 0.31.0**. With the game closed, copy `LeonidaLivingWorld.asi` beside your existing `ViceHook.dll` and menu host; restart to load. To uninstall, close the game and remove that `.asi`. Runtime validation is pending. [Compatibility](docs/compatibility.md).
