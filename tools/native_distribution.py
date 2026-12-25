@@ -68,6 +68,8 @@ def package(output: Path):
                 "files": {name: digest(content) for name, content in sorted(files.items())}}
     files["PACKAGE.json"] = (json.dumps(manifest, sort_keys=True, indent=2) + "\n").encode()
     destination = output / ARCHIVE
+    if destination.is_symlink():
+        raise ValueError("native archive destination cannot be a symlink")
     with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED) as archive:
         for name, content in sorted(files.items()):
             info = zipfile.ZipInfo(name, date_time=(1980, 1, 1, 0, 0, 0))

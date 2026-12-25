@@ -40,7 +40,7 @@ std::string binding_name() {
 }
 void reset() {
     world=lw::SocialWorld{};world.settings.ambient=false;
-    session_authorization={};authorization={lw::RuntimeMode::offline_story,1,true};
+    lw::revoke_authorization();authorization={lw::RuntimeMode::offline_story,1,true};
     native_calls=scan_calls=mode_loss_after_native=calls_at_mode_loss=0;
     director=lw::EncounterDirector{};encounters_enabled=true;chosen_style=lw::AreaStyle::quiet;help_prompt=0;
     menu_open=mission_event=save_event=stopped=false;menu_page=0;enable_item=-1;subtitle_handle=0;scan_cursor=0;
@@ -251,8 +251,16 @@ int main() {
         assert(native_calls==native_at_loss && scan_calls==scan_at_loss && subtitle_count==subtitle_at_loss && prompt_count==prompt_at_loss);
         assert((prompt_deletes==prompt_count || interruption==4) && !world.armed());++cases;
     }
-    run([](unsigned i){if(i==1){enable();key();}if(i==2){++authorization.session;key();}});
-    assert(task_count==1 && !world.armed());++cases;
+    unsigned native_before_session_change=0;
+    run([&](unsigned i){if(i==1){enable();key();}if(i==2){native_before_session_change=native_calls;++authorization.session;key();}});
+    assert(task_count==1 && native_calls==native_before_session_change);++cases;
+    run([](unsigned i){if(i==1){enable();mode_loss_after_native=1;key();}
+        if(i==2){authorization.mode=lw::RuntimeMode::offline_story;key();}});
+    assert(native_calls==1 && task_count==0);++cases;
+    run([](unsigned i){if(i==1){enable();mode_loss_after_native=1;key();}
+        if(i==2){authorization.mode=lw::RuntimeMode::offline_story;key();}
+        if(i==3){assert(native_calls==1 && !world.armed());mode_loss_after_native=0;enable();key();}});
+    assert(native_calls>1 && task_count==1);++cases;
     std::cout<<"Actual adapter entry-point fixtures passed: "<<cases<<" (fake SDK; no game executed)\n";
 #endif
 }

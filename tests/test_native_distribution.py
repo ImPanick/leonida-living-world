@@ -76,6 +76,11 @@ class NativePackageTests(unittest.TestCase):
         with self.assertRaises(ValueError):verify(path)
         original=self.output/'kept.bin';(self.output/PLUGIN).rename(original);(self.output/PLUGIN).symlink_to(original)
         with self.assertRaises(ValueError):package(self.output)
+        (self.output/PLUGIN).unlink();original.rename(self.output/PLUGIN)
+        path.unlink();sentinel=self.output/'kept_archive.txt';sentinel.write_bytes(b'preserve unrelated data')
+        path.symlink_to(sentinel)
+        with self.assertRaises(ValueError):package(self.output)
+        self.assertEqual(sentinel.read_bytes(),b'preserve unrelated data')
 
 
 if __name__=='__main__':unittest.main()

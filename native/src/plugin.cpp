@@ -20,7 +20,6 @@ int menu_page{}, enable_item{-1};
 std::uint32_t subtitle_handle{};
 unsigned scan_cursor{};
 int help_prompt{};
-lw::RuntimeAuthorization session_authorization{};
 
 void discard_inputs() {greet_requested=false;help_requested=false;ignore_requested=false;capture_requested=false;}
 void clear_prompt() {
@@ -170,14 +169,14 @@ void event(const char* name,const char*,void*) {
     else if (!std::strcmp(name,"save_started")) { save_event=true;world.reset();clear_prompt();discard_inputs(); }
     else if (!std::strcmp(name,"save_done")) save_event=false;
     else if (!std::strcmp(name,"player_spawned") || !std::strcmp(name,"player_died")) {
-        world.arm(false);clear_prompt();discard_inputs();director.cancel(GetTickCount64());if (menu_page && enable_item>=0) menuItemSet(menu_page,enable_item,0);
+        lw::revoke_authorization();world.arm(false);clear_prompt();discard_inputs();director.cancel(GetTickCount64());if (menu_page && enable_item>=0) menuItemSet(menu_page,enable_item,0);
     }
 }
 void option(int,int,int value,void* context_id) {
     const auto id=reinterpret_cast<std::uintptr_t>(context_id);
     if (id==1) {
-        world.arm(value==1 && lw::runtime_authorization().permits());
-        if(!world.armed()) {director.cancel(GetTickCount64());clear_prompt();clear_subtitle();discard_inputs();if(menu_page && enable_item>=0)menuItemSet(menu_page,enable_item,0);}
+        world.arm(value==1 && lw::arm_authorization());
+        if(!world.armed()) {lw::revoke_authorization();director.cancel(GetTickCount64());clear_prompt();clear_subtitle();discard_inputs();if(menu_page && enable_item>=0)menuItemSet(menu_page,enable_item,0);}
     }
     else if (id==2) {encounters_enabled=value==1;if(!encounters_enabled){director.cancel(GetTickCount64());clear_prompt();}}
     else if (id==3) world.settings.greetings=value==1;
@@ -192,7 +191,7 @@ void add(const char* label,int kind,int value,std::uintptr_t id,const char* opti
     int index=menuItemAdd(menu_page,&item);if (id==1) enable_item=index;
 }
 void unload() {
-    stopped=true;world.arm(false);
+    stopped=true;lw::revoke_authorization();world.arm(false);
     director.cancel(GetTickCount64());clear_prompt();
     clear_subtitle();
     // No global task clearing: previously issued facing tasks expire within 1.5 s.
@@ -225,10 +224,9 @@ void script_main() {
             const bool help=help_requested.exchange(false),ignore=ignore_requested.exchange(false);
             next_poll=now+250;
             auto state=context();std::vector<lw::Actor> actors;
-            if(!state.authorization.permits() || (session_authorization.permits() && !lw::same_authorization(state.authorization,session_authorization))) {
-                world.arm(false);director.cancel(now);clear_prompt();clear_subtitle();discard_inputs();
+            if(!state.authorization.permits()) {
+                lw::revoke_authorization();world.arm(false);director.cancel(now);clear_prompt();clear_subtitle();discard_inputs();
             }
-            session_authorization=state.authorization;
             if (world.armed() && state.safe()) {
                 std::array<Entity,128> pool{};
                 lw::NativeScope scan(state.authorization);
@@ -237,8 +235,9 @@ void script_main() {
                 for (unsigned i=0;i<std::min(16u,count);++i) {
                     const auto candidate=pool[(scan_cursor+i)%count];
                     if (candidate==entity(state.player)) continue;
-                    auto actor=snapshot(candidate);
-                    if (actor.exists && lw::finite(actor.position) && lw::distance2(actor.position,state.position)<=225.f) actors.push_back(actor);
+                    if(scan.read([&]{return ENTITY::DOES_ENTITY_EXIST(candidate);})!=TRUE)continue;
+                    const auto at=position(scan.read([&]{return ENTITY::GET_ENTITY_COORDS(candidate,TRUE);}));
+                    if(lw::finite(at) && lw::distance2(at,state.position)<=225.f && scan.allowed())actors.push_back(snapshot(candidate));
                 }
                 if (count) scan_cursor=(scan_cursor+16)%count;
                 // Refresh at most three reserved handles outside rotating discovery.

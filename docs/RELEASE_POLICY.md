@@ -39,6 +39,8 @@ story mode and a nonzero session identity. A user checkbox, recognized build,
 readable story flow, network reachability or caller-supplied simulation receipt is
 not proof. Unknown/online/transitioning mode, lost capability or changed session
 must stop further gameplay calls, cancel local pending work and disarm actions.
+Latch the loss until an explicit rearm with fresh valid host proof; recovery of
+one sample must not silently reactivate gameplay.
 Recheck before every gameplay native and immediately before every effect. Clean
 up only owned HUD resources using still-supported exports; do not clear arbitrary
 NPC tasks. Already issued bounded tasks cannot be proven undone by a fixture.
@@ -64,6 +66,8 @@ report and a deterministic hash manifest. An ASI is a project plugin, not a bund
 all other binaries, archives, game files, SDK headers/import libraries, runners
 and installers are forbidden. Verify PE target, hashes, source references, license
 bytes and exact paths. These checks establish package integrity, not legal title.
+Reject source/SDK changes during compilation and symlinked package inputs or
+archive destinations. Keep build records tied to the actual compiled inputs.
 
 CI must test offline rules/CLI, production default-denial and simulated authorized
 entry points, negative mode/transition/capability cases, source privacy/history,

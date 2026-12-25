@@ -152,6 +152,8 @@ def build(sdk, output, zig, version=VERSION):
     compiler_version=subprocess.check_output([zig,"version"],text=True).strip()
     if compiler_version!="0.13.0":
         raise ValueError("compiler/runtime licensing profile requires Zig 0.13.0")
+    source_paths=("native/src/plugin.cpp", "native/include/living_world.hpp", "native/include/encounters.hpp", "native/include/runtime_authorization.hpp")
+    source_hashes={name:hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in source_paths}
     generated = generate(sdk, output / "generated", version)
     artifact = output / "LeonidaLivingWorld.asi"
     command([zig, "c++", "-target", "x86_64-windows-gnu", "-std=c++17", "-O2", "-shared", "-static",
@@ -159,6 +161,12 @@ def build(sdk, output, zig, version=VERSION):
              ROOT / "native/src/plugin.cpp", sdk / "lib/ViceHook.lib", "-o", artifact],
             env={**os.environ, "ZIG_GLOBAL_CACHE_DIR": str(output / "zig-cache")})
     binary = artifact.read_bytes()
+    if any(hashlib.sha256((ROOT / name).read_bytes()).hexdigest()!=digest for name,digest in source_hashes.items()):
+        raise ValueError("native source changed during compilation; output cannot be packaged")
+    verify_sdk_legal(sdk,version)
+    for name,digest in SDK_PROFILES[version]["hashes"].items():
+        if hashlib.sha256((sdk / name).read_bytes()).hexdigest()!=digest:
+            raise ValueError("external SDK changed during compilation; output cannot be packaged")
     pe = int.from_bytes(binary[0x3c:0x40], "little")
     if binary[:2] != b"MZ" or binary[pe:pe+6] != b"PE\0\0d\x86":
         raise ValueError("build did not produce a Windows x64 PE")
@@ -166,8 +174,7 @@ def build(sdk, output, zig, version=VERSION):
               "artifact": artifact.name, "sha256": hashlib.sha256(binary).hexdigest(),
               "bytes": len(binary), "runtime_verified": False, "compiler_version": compiler_version,
               "offline_authorization_available": False, "fixture_provider": False,
-              "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in
-                                ("native/src/plugin.cpp", "native/include/living_world.hpp", "native/include/encounters.hpp", "native/include/runtime_authorization.hpp")}}
+              "source_sha256": source_hashes}
     (output / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
     try:
         from .native_distribution import LEGAL_PATHS, package

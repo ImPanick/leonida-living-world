@@ -54,6 +54,9 @@ Unknown, online, transitioning, unavailable or changed sessions stop further
 gameplay calls, disarm actions and cancel local pending work. Only owned HUD
 resources are cleared, where the cleanup export remains supported. Production
 builds cannot use the fixture provider.
+Loss is latched even if the next host sample appears safe again. Resuming requires
+a new explicit enable request and fresh valid host proof; a returned safe sample
+alone cannot silently reactivate effects.
 
 After that independent gate, known story flow must be readable, running, ticking and not busy; foreground,
 loaded, faded-in, known idle autosave, no menu/mission/save event, death, player

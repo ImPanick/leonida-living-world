@@ -58,7 +58,7 @@ is bundled. A different compiler or linkage profile requires another review.
 These records conservatively accompany the static build. Before any public binary
 release, review its actual linked components and any file-specific exceptions;
 the current CI compiles and verifies experimental packages without publishing
-binary artifacts. See [release policy](docs/RELEASE_POLICY.md).
+binary artifacts. See the public [release policy](https://github.com/ImPanick/leonida-living-world/blob/main/docs/RELEASE_POLICY.md).
 
 ## Distribution scope
 
