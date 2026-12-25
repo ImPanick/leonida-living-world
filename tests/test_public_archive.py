@@ -110,6 +110,14 @@ class SourceGuardTests(unittest.TestCase):
             with self.subTest(name=name), self.assertRaises(ValueError):
                 validate_entry(name, mode, content)
 
+    def test_binary_and_game_or_loader_classes_cannot_be_disguised_as_source(self):
+        for content in (b'MZbinary',b'\x7fELFpayload',b'PK\x03\x04zip',b'RPFgame',b'bad\0text',b'\xff'):
+            with self.subTest(content=content),self.assertRaises(ValueError):
+                validate_entry('docs/renamed.md','100644',content)
+        for name in ('native/ViceHook.dll','native/LeonidaLivingWorld.asi','native/ViceHook.lib','examples/game.rpf','examples/game.ytd'):
+            with self.subTest(name=name),self.assertRaises(ValueError):
+                validate_entry(name,'100644',b'not allowed')
+
     def test_only_reviewed_ci_workflow_path_is_allowed(self):
         validate_entry(".github/workflows/ci.yml", "100644", b"name: Standalone checks\n")
         for path in (".github/workflows/private.yml", ".github/notes.md", "docs/settings.yml"):

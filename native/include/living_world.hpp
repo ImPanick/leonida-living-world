@@ -1,5 +1,6 @@
 // Original Living World gameplay policy. MIT, ImPanick.
 #pragma once
+#include "runtime_authorization.hpp"
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -37,6 +38,7 @@ struct Actor {
     }
 };
 struct Context {
+    RuntimeAuthorization authorization;
     Ref player;
     Position position;
     bool sdk_ready{}, story_known{}, flow_running{}, flow_ticking{}, flow_busy{}, foreground{}, loading{}, faded_in{},
@@ -45,7 +47,7 @@ struct Context {
     int hour{-1};
     float rain{-1.f};
     bool safe() const {
-        return player.valid() && finite(position) && sdk_ready && story_known && flow_running && flow_ticking &&
+        return authorization.permits() && player.valid() && finite(position) && sdk_ready && story_known && flow_running && flow_ticking &&
                !flow_busy && foreground && !loading && faded_in && autosave_known && !autosave &&
                !menu_open && !interrupted && !player_dead && !player_in_vehicle && !player_combat;
     }

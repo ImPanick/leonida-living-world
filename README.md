@@ -8,7 +8,7 @@ A livelier Leonida where NPCs have their own lives—and you decide whether to w
 
 ## What does it do?
 
-**Experimental** features await in-game validation. **Offline model** means simulated only, not gameplay yet.
+**Experimental** social features are implemented but gameplay is gated pending host-verified offline authorization. **Offline model** means simulated only, not gameplay yet.
 
 - **NPCs carry on without you** *(experimental)* — staged exchanges, disagreements, small groups, offers of help and courtesy pauses.
 - **Different areas, different rhythms** *(experimental; wider districts modeled offline)* — social profiles, time/rain weighting, density controls and cooldowns keep encounters rare and varied.
@@ -21,8 +21,10 @@ A livelier Leonida where NPCs have their own lives—and you decide whether to w
 
 ## How to use it in the game?
 
-**PageUp:** enable offline story social encounters, choose density and optionally capture a social area. **PageDown:** greet an idle NPC. **End/context prompt:** offer help in an eligible social scene. **Home:** dismiss the prompt while NPCs continue. Areas reset on reload.
+**PageUp:** open the menu. Gameplay controls stay gated until a supported host can verify offline story mode. Implemented controls behind that gate: **PageDown** greets; **End/context prompt** offers help; **Home** dismisses the prompt. Density and area settings are in the menu; areas reset on reload.
 
 ## How to install it?
 
 **Source-build installation:** [build the add-on](docs/installation.md) for ViceHook **0.16.0 or 0.31.0**. With the game closed, copy `LeonidaLivingWorld.asi` into your **existing ViceHook mods directory**, beside `ViceHook.dll` and the menu host; restart to load. To uninstall, close the game and remove that `.asi`. Runtime validation is pending. [Compatibility](docs/compatibility.md).
+
+> **Legal:** Independently developed, unofficial mod for authorized offline single-player use only. Original project code is [MIT-licensed](LICENSE). ViceHook is a separately installed prerequisite; no game files, proprietary assets, loaders or circumvention tools are distributed. Rockstar Games and Take-Two retain their respective rights; no affiliation or endorsement. See [NOTICE.md](NOTICE.md) for third-party attribution.

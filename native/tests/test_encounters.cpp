@@ -19,7 +19,7 @@ struct PortFixture final:Port {
     void subtitle(const std::string& text,unsigned duration) override {assert(!text.empty() && duration==2500);++messages;}
 };
 Context ready() {
-    Context c;c.player={1,1};c.sdk_ready=c.story_known=c.flow_running=c.flow_ticking=c.foreground=c.faded_in=c.autosave_known=true;
+    Context c;c.authorization={RuntimeMode::offline_story,1,true};c.player={1,1};c.sdk_ready=c.story_known=c.flow_running=c.flow_ticking=c.foreground=c.faded_in=c.autosave_known=true;
     c.encounters_ready=c.environment_known=true;c.hour=14;c.rain=0;return c;
 }
 std::vector<Actor> people() {

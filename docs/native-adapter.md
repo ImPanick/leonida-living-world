@@ -15,6 +15,14 @@ No private memory, game-file extraction or undocumented identifier is used.
 
 ## Entry point and capability groups
 
+**Offline authorization:** both reviewed SDKs lack a documented authoritative
+offline/session/transition contract. `gameStoryKnown()` describes build support,
+not the current mode; `getFlowState` is not an online exclusion proof. The
+production adapter therefore makes no gameplay calls. It retains the full social
+implementation below and local menus; an authored fixture-only provider exercises
+the authorized paths. A menu toggle cannot satisfy this gate. No export or native
+identifier is invented to fill the gap.
+
 `DllMain` registers a script fiber. It registers module-owned menu items,
 keyboard input, event listeners and an unload callback. Starts disabled; enable
 only in an authorized offline story session. PageUp opens the menu; PageDown
@@ -38,7 +46,16 @@ scripted voice, native crime, wanted edit, navigation or reward operation exists
 
 ## Protection contract
 
-Known story flow must be readable, running, ticking and not busy; foreground,
+An authoritative host sample must explicitly report offline story mode with a
+nonzero session identity. Every gameplay read checks a fresh sample before and
+after the call, latching any loss or change; mutations recheck immediately before
+issue. The native port also requires the same session as the current frame.
+Unknown, online, transitioning, unavailable or changed sessions stop further
+gameplay calls, disarm actions and cancel local pending work. Only owned HUD
+resources are cleared, where the cleanup export remains supported. Production
+builds cannot use the fixture provider.
+
+After that independent gate, known story flow must be readable, running, ticking and not busy; foreground,
 loaded, faded-in, known idle autosave, no menu/mission/save event, death, player
 vehicle or detected combat. Calibration is an explicitly requested read-only
 configuration operation and may read position while the menu is open; it cannot
@@ -52,9 +69,9 @@ police-role filter or guarantee of detecting every latent combat/task is claimed
 Actor identity always preserves the whole opaque 16-byte reference.
 
 The SDK describes flow ticking as paused during a mission on a known build.
-That is upstream documentation, not this project's observation. There is no
-independent proven online-session detector. Mode/build/capability uncertainty
-fails closed. Existing NPC task ownership cannot be fully restored: only short
+That is upstream documentation, not this project's observation. The missing
+offline authorization contract keeps production gameplay gated, including
+calibration reads. Mode/build/capability uncertainty fails closed. Existing NPC task ownership cannot be fully restored: only short
 requests are sent and future requests stop on interruption. Actual expiry and
 quest/save safety require runtime validation. No full task-clear fallback exists.
 

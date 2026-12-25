@@ -52,6 +52,16 @@ SDK_PROFILES = {
         },
     },
 }
+SDK_NOTICE_HASHES = {"0.16.0": "d7c9fa987dd966a733e467674b641e2052a60bc420bbb6d83ef351db21b923f4",
+                     "0.31.0": "db34ca3392a3c2b0a0b2cdb603c8b63a2efac6a4442e37ba695ea9f3a5bfbf4e"}
+SDK_LICENSE_HASH = "60427ca4ff6796cbc6cb620ceeca02187f6f4e9db3e92bda7119c59fe9a84201"
+
+
+def verify_sdk_legal(sdk, version):
+    for name,digest in {"LICENSE": SDK_LICENSE_HASH, "NOTICE.md": SDK_NOTICE_HASHES[version]}.items():
+        content=(sdk / name).read_bytes().replace(b"\r\n",b"\n")
+        if hashlib.sha256(content).hexdigest()!=digest:
+            raise ValueError("external SDK license/notice differs from the reviewed tag: " + name)
 
 
 def command(args, env=None):
@@ -93,6 +103,7 @@ def fetch(destination, version=VERSION):
 
 
 def generate(sdk, output, version=VERSION):
+    verify_sdk_legal(sdk,version)
     for name, digest in SDK_PROFILES[version]["hashes"].items():
         if hashlib.sha256((sdk / name).read_bytes()).hexdigest() != digest:
             raise ValueError("external SDK differs from the pinned release: " + name)
@@ -128,14 +139,19 @@ def policy_test(output, compiler):
 
 def adapter_test(sdk, output, compiler, version=VERSION):
     generated = generate(sdk, output / "generated", version)
-    executable = output / "adapter-fixtures"
-    command([compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
+    for fixture_host in (False,True):
+        executable = output / ("adapter-fixtures" if fixture_host else "production-gate-fixture")
+        command([compiler, "-std=c++17", "-Wall", "-Wextra", "-Werror", "-Wno-unused-function",
+             *(["-DLIVING_WORLD_FIXTURE_HOST=1"] if fixture_host else []),
              "-I", ROOT / "native/tests/host", "-I", ROOT / "native/include", "-I", generated,
              "-isystem", sdk / "inc", ROOT / "native/tests/test_adapter.cpp", "-o", executable])
-    command([executable])
+        command([executable])
 
 
 def build(sdk, output, zig, version=VERSION):
+    compiler_version=subprocess.check_output([zig,"version"],text=True).strip()
+    if compiler_version!="0.13.0":
+        raise ValueError("compiler/runtime licensing profile requires Zig 0.13.0")
     generated = generate(sdk, output / "generated", version)
     artifact = output / "LeonidaLivingWorld.asi"
     command([zig, "c++", "-target", "x86_64-windows-gnu", "-std=c++17", "-O2", "-shared", "-static",
@@ -148,11 +164,21 @@ def build(sdk, output, zig, version=VERSION):
         raise ValueError("build did not produce a Windows x64 PE")
     report = {"sdk_version": version, "sdk_commit": SDK_PROFILES[version]["commit"],
               "artifact": artifact.name, "sha256": hashlib.sha256(binary).hexdigest(),
-              "bytes": len(binary), "runtime_verified": False,
+              "bytes": len(binary), "runtime_verified": False, "compiler_version": compiler_version,
+              "offline_authorization_available": False, "fixture_provider": False,
               "source_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in
-                                ("native/src/plugin.cpp", "native/include/living_world.hpp", "native/include/encounters.hpp")}}
+                                ("native/src/plugin.cpp", "native/include/living_world.hpp", "native/include/encounters.hpp", "native/include/runtime_authorization.hpp")}}
     (output / "build-report.json").write_text(json.dumps(report, indent=2) + "\n")
+    try:
+        from .native_distribution import LEGAL_PATHS, package
+    except ImportError:
+        from native_distribution import LEGAL_PATHS, package
+    for name in LEGAL_PATHS:
+        target=output / name
+        target.parent.mkdir(parents=True,exist_ok=True)
+        target.write_bytes((ROOT / name).read_bytes())
     print(json.dumps(report, indent=2))
+    print(json.dumps(package(output),indent=2))
 
 
 def main():

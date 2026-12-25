@@ -20,11 +20,16 @@ int menu_page{}, enable_item{-1};
 std::uint32_t subtitle_handle{};
 unsigned scan_cursor{};
 int help_prompt{};
+lw::RuntimeAuthorization session_authorization{};
 
 void discard_inputs() {greet_requested=false;help_requested=false;ignore_requested=false;capture_requested=false;}
 void clear_prompt() {
-    if(help_prompt)hudPromptDelete(help_prompt);
+    if(help_prompt && getHookFeature("hudPromptDelete")==1)hudPromptDelete(help_prompt);
     help_prompt=0;
+}
+void clear_subtitle() {
+    if(subtitle_handle && getHookFeature("hudSubtitleClear")==1)hudSubtitleClear(subtitle_handle);
+    subtitle_handle=0;
 }
 
 lw::Ref ref(Entity e) { return {e.a,e.b}; }
@@ -49,59 +54,68 @@ lw::Context context() {
     lw::Context out;
     out.sdk_ready=bindings();
     if (!out.sdk_ready) return out;
+    lw::NativeScope access;
+    out.authorization=access.authorization();
+    if(!access.allowed())return out;
+    VhFlow flow{};
+    out.story_known=gameStoryKnown() && access.read([&]{return getFlowState(&flow);})==TRUE;
+    out.flow_running=flow.running==TRUE;out.flow_ticking=flow.ticking==TRUE;out.flow_busy=flow.busy!=FALSE;
+    out.foreground=access.read([]{return gameInView();})==TRUE;
+    out.menu_open=menu_open;out.interrupted=mission_event || save_event || stopped;
+    const int saving=access.read([]{return autosaveRunning();});out.autosave_known=saving==0 || saving==1;out.autosave=saving!=0;
+    if(!out.story_known || !out.flow_running || !out.flow_ticking || out.flow_busy || !out.foreground ||
+       !out.autosave_known || out.autosave || out.interrupted || !access.allowed())return out;
     out.encounters_ready=encounter_bindings();
     if(out.encounters_ready) {
-        out.hour=CLOCK::GET_CLOCK_HOURS();out.rain=MISC::GET_RAIN_LEVEL();
+        out.hour=access.read([]{return CLOCK::GET_CLOCK_HOURS();});out.rain=access.read([]{return MISC::GET_RAIN_LEVEL();});
         out.environment_known=out.hour>=0 && out.hour<24 && std::isfinite(out.rain) && out.rain>=0 && out.rain<=1;
     }
-    VhFlow flow{};
-    out.story_known=gameStoryKnown() && getFlowState(&flow)==TRUE;
-    out.flow_running=flow.running==TRUE;out.flow_ticking=flow.ticking==TRUE;out.flow_busy=flow.busy!=FALSE;
-    out.foreground=gameInView()==TRUE;
-    out.menu_open=menu_open;out.interrupted=mission_event || save_event || stopped;
-    const int saving=autosaveRunning();out.autosave_known=saving==0 || saving==1;out.autosave=saving!=0;
-    out.loading=DLC::GET_IS_LOADING_SCREEN_ACTIVE()!=FALSE;
-    out.faded_in=CAM::IS_SCREEN_FADED_IN()==TRUE;
-    Ped me=PLAYER::PLAYER_PED_ID();out.player=ref(me);
-    if (!me.valid() || ENTITY::DOES_ENTITY_EXIST(me)!=TRUE) return out;
-    out.position=position(ENTITY::GET_ENTITY_COORDS(me,TRUE));
-    out.player_dead=ENTITY::IS_ENTITY_DEAD(me)!=FALSE;
-    out.player_in_vehicle=PED::IS_PED_IN_ANY_VEHICLE(me,FALSE,FALSE,FALSE)!=FALSE;
-    out.player_combat=PED::IS_PED_IN_MELEE_COMBAT(me)!=FALSE || PED::IS_PED_SHOOTING(me)!=FALSE;
+    out.loading=access.read([]{return DLC::GET_IS_LOADING_SCREEN_ACTIVE();})!=FALSE;
+    out.faded_in=access.read([]{return CAM::IS_SCREEN_FADED_IN();})==TRUE;
+    Ped me=access.read([]{return PLAYER::PLAYER_PED_ID();});out.player=ref(me);
+    if (!me.valid() || access.read([&]{return ENTITY::DOES_ENTITY_EXIST(me);})!=TRUE) return {};
+    out.position=position(access.read([&]{return ENTITY::GET_ENTITY_COORDS(me,TRUE);}));
+    out.player_dead=access.read([&]{return ENTITY::IS_ENTITY_DEAD(me);})!=FALSE;
+    out.player_in_vehicle=access.read([&]{return PED::IS_PED_IN_ANY_VEHICLE(me,FALSE,FALSE,FALSE);})!=FALSE;
+    out.player_combat=access.read([&]{return PED::IS_PED_IN_MELEE_COMBAT(me);})!=FALSE || access.read([&]{return PED::IS_PED_SHOOTING(me);})!=FALSE;
+    if(!access.allowed())return {};
     return out;
 }
 
 lw::Actor snapshot(Entity ped) {
     lw::Actor out;out.id=ref(ped);
-    if (!ped.valid() || ENTITY::DOES_ENTITY_EXIST(ped)!=TRUE) return out;
+    lw::NativeScope access;
+    if (!ped.valid() || access.read([&]{return ENTITY::DOES_ENTITY_EXIST(ped);})!=TRUE) return out;
     out.exists=true;
-    out.player=PED::IS_PED_A_PLAYER(ped)!=FALSE;
-    out.mission=ENTITY::IS_ENTITY_A_MISSION_ENTITY(ped)!=FALSE;
+    out.player=access.read([&]{return PED::IS_PED_A_PLAYER(ped);})!=FALSE;
+    out.mission=access.read([&]{return ENTITY::IS_ENTITY_A_MISSION_ENTITY(ped);})!=FALSE;
     if (out.player || out.mission) return out;
-    out.human=PED::IS_PED_HUMAN(ped)==TRUE;
-    out.dead=ENTITY::IS_ENTITY_DEAD(ped)!=FALSE;
-    out.on_screen=ENTITY::IS_ENTITY_ON_SCREEN(ped)==TRUE;
+    out.human=access.read([&]{return PED::IS_PED_HUMAN(ped);})==TRUE;
+    out.dead=access.read([&]{return ENTITY::IS_ENTITY_DEAD(ped);})!=FALSE;
+    out.on_screen=access.read([&]{return ENTITY::IS_ENTITY_ON_SCREEN(ped);})==TRUE;
     if (!out.human || out.dead || !out.on_screen) return out;
-    out.position=position(ENTITY::GET_ENTITY_COORDS(ped,TRUE));
-    out.speed=ENTITY::GET_ENTITY_SPEED(ped);
-    out.stopped=PED::IS_PED_STOPPED(ped)==TRUE;
-    out.in_vehicle=PED::IS_PED_IN_ANY_VEHICLE(ped,FALSE,FALSE,FALSE)!=FALSE;
-    out.fleeing=PED::IS_PED_FLEEING(ped)!=FALSE;
-    out.scenario=PED::IS_PED_USING_ANY_SCENARIO(ped,FALSE)!=FALSE;
-    Ped me=PLAYER::PLAYER_PED_ID();
-    out.combat=PED::IS_PED_IN_MELEE_COMBAT(ped)!=FALSE || !me.valid() ||
-        PED::IS_PED_IN_COMBAT(ped,me)!=FALSE || PED::IS_PED_IN_COMBAT(me,ped)!=FALSE;
-    out.shooting=PED::IS_PED_SHOOTING(ped)!=FALSE;
-    out.ragdoll=PED::IS_PED_RAGDOLL(ped)!=FALSE;
-    out.injured=PED::IS_PED_FATALLY_INJURED(ped)!=FALSE;
-    out.speaking=AUDIO::IS_ANY_SPEECH_PLAYING(ped)!=FALSE;
+    out.position=position(access.read([&]{return ENTITY::GET_ENTITY_COORDS(ped,TRUE);}));
+    out.speed=access.read([&]{return ENTITY::GET_ENTITY_SPEED(ped);});
+    out.stopped=access.read([&]{return PED::IS_PED_STOPPED(ped);})==TRUE;
+    out.in_vehicle=access.read([&]{return PED::IS_PED_IN_ANY_VEHICLE(ped,FALSE,FALSE,FALSE);})!=FALSE;
+    out.fleeing=access.read([&]{return PED::IS_PED_FLEEING(ped);})!=FALSE;
+    out.scenario=access.read([&]{return PED::IS_PED_USING_ANY_SCENARIO(ped,FALSE);})!=FALSE;
+    Ped me=access.read([]{return PLAYER::PLAYER_PED_ID();});
+    out.combat=access.read([&]{return PED::IS_PED_IN_MELEE_COMBAT(ped);})!=FALSE || !me.valid() ||
+        access.read([&]{return PED::IS_PED_IN_COMBAT(ped,me);})!=FALSE || access.read([&]{return PED::IS_PED_IN_COMBAT(me,ped);})!=FALSE;
+    out.shooting=access.read([&]{return PED::IS_PED_SHOOTING(ped);})!=FALSE;
+    out.ragdoll=access.read([&]{return PED::IS_PED_RAGDOLL(ped);})!=FALSE;
+    out.injured=access.read([&]{return PED::IS_PED_FATALLY_INJURED(ped);})!=FALSE;
+    out.speaking=access.read([&]{return AUDIO::IS_ANY_SPEECH_PLAYING(ped);})!=FALSE;
+    if(!access.allowed())return {};
     return out;
 }
 
 class GamePort final: public lw::Port {
     lw::Ref frame_player_{};
+    lw::RuntimeAuthorization frame_authorization_{};
     bool allowed(const lw::Context& current,const lw::Actor& actor) {
-        if(!current.safe() || current.player!=frame_player_ || !world.armed() || !actor.safe() || lw::distance2(actor.position,current.position)>225.f)return false;
+        if(!current.safe() || !lw::same_authorization(current.authorization,frame_authorization_) || current.player!=frame_player_ || !world.armed() || !actor.safe() || lw::distance2(actor.position,current.position)>225.f)return false;
         if(!director.reserved(actor.id))return true;
         if(!current.encounters_ready || !current.environment_known || current.player!=director.scene().player || director.areas.locate(current.position)!=director.scene().area)return false;
         std::array<lw::Actor,3> people{};
@@ -114,12 +128,12 @@ class GamePort final: public lw::Port {
         return true;
     }
 public:
-    void begin_frame(lw::Ref player) {frame_player_=player;}
+    void begin_frame(const lw::Context& state) {frame_player_=state.player;frame_authorization_=state.authorization;}
     bool pause(lw::Ref actor,unsigned duration) override {
         auto current=context();
         if(!current.safe() || !current.encounters_ready || !current.environment_known || !world.armed() || duration<1 || duration>1500)return false;
         auto ped=snapshot(entity(actor));
-        if(!allowed(current,ped))return false;
+        if(!allowed(current,ped) || !lw::authorized_now(current.authorization))return false;
         TASK::TASK_STAND_STILL(entity(actor),static_cast<int>(duration));
         return true;
     }
@@ -128,13 +142,15 @@ public:
         auto current=context();
         if (!current.safe() || !world.armed() || duration>1500 || !lw::finite(target) || lw::distance2(target,current.position)>225.f) return false;
         auto ped=snapshot(entity(actor));
-        if (!allowed(current,ped)) return false;
+        if (!allowed(current,ped) || !lw::authorized_now(current.authorization)) return false;
         TASK::TASK_TURN_PED_TO_FACE_COORD(entity(actor),vector(target),static_cast<int>(duration));
         return true; // Request issued, never native completion/reward proof.
     }
     void subtitle(const std::string& text,unsigned duration) override {
-        if (!context().safe() || text.empty() || text.size()>255) return;
-        if (subtitle_handle) hudSubtitleClear(subtitle_handle);
+        auto current=context();
+        if (!current.safe() || !lw::same_authorization(current.authorization,frame_authorization_) || text.empty() || text.size()>255) return;
+        clear_subtitle();
+        if(!lw::authorized_now(current.authorization))return;
         subtitle_handle=hudSubtitle(text.c_str(),static_cast<int>(duration));
     }
 } port;
@@ -159,7 +175,10 @@ void event(const char* name,const char*,void*) {
 }
 void option(int,int,int value,void* context_id) {
     const auto id=reinterpret_cast<std::uintptr_t>(context_id);
-    if (id==1) {world.arm(value==1);if(value!=1){director.cancel(GetTickCount64());clear_prompt();discard_inputs();}}
+    if (id==1) {
+        world.arm(value==1 && lw::runtime_authorization().permits());
+        if(!world.armed()) {director.cancel(GetTickCount64());clear_prompt();clear_subtitle();discard_inputs();if(menu_page && enable_item>=0)menuItemSet(menu_page,enable_item,0);}
+    }
     else if (id==2) {encounters_enabled=value==1;if(!encounters_enabled){director.cancel(GetTickCount64());clear_prompt();}}
     else if (id==3) world.settings.greetings=value==1;
     else if (id==4 && value>=0 && value<=2) director.settings.chance_permyriad=static_cast<unsigned>(value)*50;
@@ -175,8 +194,7 @@ void add(const char* label,int kind,int value,std::uintptr_t id,const char* opti
 void unload() {
     stopped=true;world.arm(false);
     director.cancel(GetTickCount64());clear_prompt();
-    if (subtitle_handle && feature("hudSubtitleClear")) hudSubtitleClear(subtitle_handle);
-    subtitle_handle=0;
+    clear_subtitle();
     // No global task clearing: previously issued facing tasks expire within 1.5 s.
 }
 void script_main() {
@@ -196,27 +214,31 @@ void script_main() {
         add("Use my position as this area's center (60m)",VH_ITEM_ACTION,0,7);
         add("PageUp menu; PageDown greet; End help; Home ignore",VH_ITEM_INFO,0,0);
     }
-    logLine("Living World: experimental staged social encounters; disabled until player enables offline story use");
+    logLine("Living World: gameplay gated; reviewed SDK lacks host-verified offline authorization");
     std::uint64_t next_poll=0;
     for (;;) {
         if (open_requested.exchange(false) && menu_page) menuPageOpen(menu_page);
-        if(help_prompt && hudPromptPressed(help_prompt)==TRUE)help_requested=true;
+        if(help_prompt && lw::runtime_authorization().permits() && feature("hudPromptPressed") && hudPromptPressed(help_prompt)==TRUE)help_requested=true;
         const auto now=static_cast<std::uint64_t>(GetTickCount64());
         if (now>=next_poll) {
             const bool greet=greet_requested.exchange(false);
             const bool help=help_requested.exchange(false),ignore=ignore_requested.exchange(false);
             next_poll=now+250;
             auto state=context();std::vector<lw::Actor> actors;
+            if(!state.authorization.permits() || (session_authorization.permits() && !lw::same_authorization(state.authorization,session_authorization))) {
+                world.arm(false);director.cancel(now);clear_prompt();clear_subtitle();discard_inputs();
+            }
+            session_authorization=state.authorization;
             if (world.armed() && state.safe()) {
                 std::array<Entity,128> pool{};
-                const int total=worldGetAll(VH_WORLD_PEDS,pool.data(),static_cast<int>(pool.size()));
+                lw::NativeScope scan(state.authorization);
+                const int total=scan.read([&]{return worldGetAll(VH_WORLD_PEDS,pool.data(),static_cast<int>(pool.size()));});
                 const unsigned count=total<0?0:std::min<unsigned>(static_cast<unsigned>(total),static_cast<unsigned>(pool.size()));
                 for (unsigned i=0;i<std::min(16u,count);++i) {
                     const auto candidate=pool[(scan_cursor+i)%count];
                     if (candidate==entity(state.player)) continue;
-                    if (ENTITY::DOES_ENTITY_EXIST(candidate)!=TRUE) continue;
-                    const auto at=position(ENTITY::GET_ENTITY_COORDS(candidate,TRUE));
-                    if (lw::finite(at) && lw::distance2(at,state.position)<=225.f) actors.push_back(snapshot(candidate));
+                    auto actor=snapshot(candidate);
+                    if (actor.exists && lw::finite(actor.position) && lw::distance2(actor.position,state.position)<=225.f) actors.push_back(actor);
                 }
                 if (count) scan_cursor=(scan_cursor+16)%count;
                 // Refresh at most three reserved handles outside rotating discovery.
@@ -232,12 +254,12 @@ void script_main() {
                 else logLine("Living World: area refused (duplicate, invalid or 16-area capacity)");
             }
             auto input=help?lw::Intervention::help:ignore?lw::Intervention::ignore:greet?lw::Intervention::manual_greeting:lw::Intervention::none;
-            port.begin_frame(state.player);
+            port.begin_frame(state);
             auto episode_actors=actors;
             episode_actors.erase(std::remove_if(episode_actors.begin(),episode_actors.end(),[&](const lw::Actor& actor){return !director.reserved(actor.id) && !world.available(actor.id,now);}),episode_actors.end());
             director.tick(state,episode_actors,now,input,port,world.armed() && encounters_enabled);
             bool prompt_ready=world.armed() && encounters_enabled && !director.scene().ignored && director.can_help(state,episode_actors);
-            if(prompt_ready && feature("hudPrompt") && feature("hudPromptPressed") && feature("hudPromptDelete")) {
+            if(prompt_ready && feature("hudPrompt") && feature("hudPromptPressed") && feature("hudPromptDelete") && lw::authorized_now(state.authorization)) {
                 if(!help_prompt)help_prompt=hudPrompt("Offer calm help (optional)");
             } else clear_prompt();
             actors.erase(std::remove_if(actors.begin(),actors.end(),[&](const lw::Actor& actor){return director.reserved(actor.id) || director.cooling(actor.id,now);}),actors.end());

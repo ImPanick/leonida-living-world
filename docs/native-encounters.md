@@ -6,6 +6,12 @@ subtitles. The subtitles are authored encounter narration; no voice recording,
 base-game dialogue tree, emotion, navigation or physical crime outcome is claimed.
 Build and host-fixture checks do not establish live game behavior.
 
+The implementation below is retained behind the production offline-authorization
+gate. The reviewed SDKs cannot prove offline story/session state, so production
+builds issue no gameplay reads, tasks, new gameplay HUD or area-calibration reads.
+Authored host fixtures supply simulated authorization to test these paths; a menu
+toggle cannot grant it. See [adapter contract](native-adapter.md).
+
 ## Encounters and intervention
 
 Automatic scenes choose two nearby idle NPCs, or three for a small group. Five

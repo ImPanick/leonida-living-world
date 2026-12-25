@@ -84,3 +84,5 @@ jobs:
         run: python tools/native_build.py test --sdk build/sdk --sdk-version ${{ matrix.sdk }}
       - name: Compile Windows x64 add-on against the pinned SDK
         run: python tools/native_build.py build --sdk build/sdk --sdk-version ${{ matrix.sdk }}
+      - name: Verify compiled package allowlist, hashes and applicable notices
+        run: python tools/native_distribution.py verify build/native/LeonidaLivingWorld-experimental.zip

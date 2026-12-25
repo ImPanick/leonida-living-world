@@ -11,13 +11,17 @@ struct Fake final: Port {
     void subtitle(const std::string& text,unsigned) override {messages.push_back(text);}
 };
 Context safe_context() {
-    Context c;c.player={1,1};c.sdk_ready=c.story_known=c.flow_running=c.flow_ticking=c.foreground=c.faded_in=c.autosave_known=true;return c;
+    Context c;c.authorization={RuntimeMode::offline_story,1,true};c.player={1,1};c.sdk_ready=c.story_known=c.flow_running=c.flow_ticking=c.foreground=c.faded_in=c.autosave_known=true;return c;
 }
 Actor safe_actor(std::uint64_t id=2) {
     Actor a;a.id={id,1};a.position={1,0,0};a.exists=a.human=a.on_screen=a.stopped=true;return a;
 }
 int main() {
     unsigned cases=0;
+    for(auto mode:{RuntimeMode::unknown,RuntimeMode::online,RuntimeMode::transitioning}) {
+        SocialWorld w;w.arm(true);Fake p;auto c=safe_context();c.authorization.mode=mode;
+        w.tick(c,{safe_actor()},0,true,p);assert(p.turns.empty() && p.messages.empty());++cases;
+    }
     {SocialWorld w;Fake p;w.tick(safe_context(),{safe_actor()},0,true,p);assert(p.turns.empty());++cases;}
     {SocialWorld w;w.arm(true);Fake p;auto c=safe_context();
      for (unsigned i=0;i<8;++i) w.tick(c,{safe_actor()},i==0?0:i==1?1000:(i-1)*5000,true,p);

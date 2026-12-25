@@ -16,6 +16,8 @@ ROOT = Path(__file__).resolve().parents[1]
 ROOT_FILES = {".gitignore", ".gitattributes", "README.md", "LICENSE", "NOTICE.md", "pyproject.toml", "MANIFEST.in"}
 DIRECTORIES = {".githooks", "leonida_living_world", "tests", "docs", "examples", "configs", "tools", "native"}
 WORKFLOWS = {".github/workflows/ci.yml"}
+LEGAL_FILES = {"licenses/ViceHook-MIT.txt", "licenses/Zig-MIT.txt", "licenses/LLVM-libcxx.txt",
+               "licenses/LLVM-libcxxabi.txt", "licenses/LLVM-libunwind.txt", "licenses/MinGW-w64.txt"}
 SVG_ASSETS = {"assets/banner.svg", "assets/status-build.svg", "assets/status-checks.svg",
               "assets/status-runtime.svg", "assets/status-hook.svg"}
 EXTENSIONS = {".py", ".md", ".json", ".toml", ".cpp", ".hpp", ".h"}
@@ -64,7 +66,7 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
         raise ValueError(f"unsafe source path: {name}")
     if mode not in {"100644", "100755"}:
         raise ValueError(f"symlinks and submodules cannot be exported: {name}")
-    if name not in ROOT_FILES | WORKFLOWS | SVG_ASSETS:
+    if name not in ROOT_FILES | WORKFLOWS | SVG_ASSETS | LEGAL_FILES:
         if len(path.parts) < 2 or path.parts[0] not in DIRECTORIES:
             raise ValueError(f"source path is outside public allowlist: {name}")
         if any(p.startswith(".") for p in path.parts[1:]) or ".private." in name.lower():
@@ -75,6 +77,12 @@ def validate_entry(name: str, mode: str, content: bytes) -> None:
             raise ValueError(f"native source must be in native/: {name}")
     if PRIVATE_SENTINEL in content:
         raise ValueError(f"private-document marker in public source: {name}")
+    if content.startswith((b"MZ", b"\x7fELF", b"PK\x03\x04", b"RPF")) or b"\0" in content:
+        raise ValueError(f"binary content is not public source: {name}")
+    try:
+        content.decode("utf-8")
+    except UnicodeDecodeError as error:
+        raise ValueError(f"public source must be UTF-8 text: {name}") from error
     if name in SVG_ASSETS:
         validate_svg(content)
 

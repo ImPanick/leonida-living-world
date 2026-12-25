@@ -26,6 +26,8 @@ unsigned frame_number{}, task_count{}, subtitle_count{}, unregister_count{}, cle
 unsigned max_frames{5}, pause_count{}, prompt_count{}, prompt_deletes{}, protected_after_task{}, game_commands{};
 unsigned tasks_at_interrupt{};
 unsigned frame_step_ms{250};
+lw::RuntimeAuthorization authorization{lw::RuntimeMode::offline_story,1,true};
+unsigned native_calls{},scan_calls{},mode_loss_after_native{},calls_at_mode_loss{};
 bool episode_positions{}, prompt_press{}, missing_encounter{}, talking{}, ragdoll{}, injured{};
 int pool_total{2};
 DWORD sdk_version{0x001000};
@@ -38,6 +40,8 @@ std::string binding_name() {
 }
 void reset() {
     world=lw::SocialWorld{};world.settings.ambient=false;
+    session_authorization={};authorization={lw::RuntimeMode::offline_story,1,true};
+    native_calls=scan_calls=mode_loss_after_native=calls_at_mode_loss=0;
     director=lw::EncounterDirector{};encounters_enabled=true;chosen_style=lw::AreaStyle::quiet;help_prompt=0;
     menu_open=mission_event=save_event=stopped=false;menu_page=0;enable_item=-1;subtitle_handle=0;scan_cursor=0;
     open_requested=false;greet_requested=false;
@@ -65,6 +69,10 @@ void run(const std::function<void(unsigned)>& action) {
     assert(unregister_count==1);
 }
 }
+
+#if defined(LIVING_WORLD_FIXTURE_HOST)
+living_world::RuntimeAuthorization living_world::fixture_runtime_authorization() {return fixture::authorization;}
+#endif
 
 BOOL DisableThreadLibraryCalls(HMODULE) { return TRUE; }
 SHORT GetAsyncKeyState(int) { return 0; }
@@ -102,6 +110,7 @@ BOOL hudPromptPressed(int) {bool pressed=fixture::prompt_press;fixture::prompt_p
 void hudPromptDelete(int handle) {assert(handle>0);++fixture::prompt_deletes;}
 void logLine(const char*) {}
 int worldGetAll(int kind,Entity* out,int cap) {
+    ++fixture::scan_calls;
     assert(kind==VH_WORLD_PEDS && cap==128);
     for(int i=0;i<std::min(cap,fixture::pool_total);++i) out[i]=Entity{static_cast<std::uint64_t>(i+2),fixture::npc_generation};
     return fixture::pool_total;
@@ -110,6 +119,8 @@ void nativeInit(std::uint64_t id) {fixture::native_id=id;fixture::arguments.clea
 void nativePush64(std::uint64_t value) {fixture::arguments.push_back(value);}
 std::uint64_t* nativeCall() {
     using namespace fixture;
+    assert(authorization.permits());
+    ++native_calls;
     result[0]=result[1]=0;auto name=binding_name();
     if(name=="PLAYER_PED_ID") {++player_queries;if(swap_player_on_query && player_queries>=swap_player_on_query)player_generation=2;result[0]=1;result[1]=player_generation;}
     else if(name=="DOES_ENTITY_EXIST") {assert(arguments.size()==2);result[0]=arguments[0]==1?arguments[1]==player_generation:arguments[1]==npc_generation;}
@@ -129,13 +140,38 @@ std::uint64_t* nativeCall() {
         if(move_during_help && director.scene().helped)episode_distance=9;
     }
     else if(name=="TASK_STAND_STILL") {assert(arguments.size()==3 && arguments[0]>=2 && arguments[1]==npc_generation && arguments[2]==1000);++pause_count;}
+    if(mode_loss_after_native && native_calls>=mode_loss_after_native) {
+        calls_at_mode_loss=native_calls;authorization.mode=lw::RuntimeMode::transitioning;
+    }
     return result;
 }
 }
 
 int main() {
     using namespace fixture;
+#if !defined(LIVING_WORLD_FIXTURE_HOST)
+    run([](unsigned i){if(i==1){enable();key();}});
+    assert(native_calls==0 && scan_calls==0 && task_count==0 && subtitle_count==0 && prompt_count==0);
+    assert(!world.armed());
+    std::cout<<"Production entry-point gate passed: no offline capability; zero gameplay calls (fake SDK; no game)\n";
+#else
     unsigned cases=0;
+    for(auto mode:{lw::RuntimeMode::unknown,lw::RuntimeMode::online,lw::RuntimeMode::transitioning}) {
+        run([mode](unsigned i){if(i==1){calls_at_mode_loss=native_calls;authorization.mode=mode;enable();key();}});
+        // Initial disabled poll may inspect the fake authorized story context;
+        // the negative interval itself must make no native calls or effects.
+        assert(native_calls==calls_at_mode_loss && task_count==0 && scan_calls==0 && subtitle_count==0 && prompt_count==0);++cases;
+    }
+    run([](unsigned i){if(i==1){authorization.host_reported=false;enable();key();}});
+    assert(task_count==0 && scan_calls==0 && subtitle_count==0 && prompt_count==0);++cases;
+    run([](unsigned i){if(i==1){authorization.session=0;enable();key();}});
+    assert(task_count==0 && scan_calls==0);++cases;
+    run([](unsigned i){if(i==1){enable();native_calls=0;mode_loss_after_native=3;key();}});
+    assert(calls_at_mode_loss==3 && native_calls==3 && scan_calls==0 && task_count==0 && subtitle_count==0);++cases;
+    for(unsigned loss:{1u,6u,15u,25u,50u,75u,100u}) {
+        run([loss](unsigned i){if(i==1){enable();native_calls=0;mode_loss_after_native=loss;key();}});
+        assert(calls_at_mode_loss==loss && native_calls==loss);++cases;
+    }
     run([](unsigned i){if(i==1) key();});assert(task_count==0);++cases;
     run([](unsigned i){if(i==1){enable();key();}});assert(task_count==1 && subtitle_count==1 && clear_count==1);++cases;
     for (unsigned guard=0;guard<12;++guard) {
@@ -197,5 +233,26 @@ int main() {
     run([](unsigned i){if(i==1){episode_positions=true;pool_total=3;max_frames=2000;enable();director.settings.chance_permyriad=2000;move_during_help=true;}
         if(help_prompt){prompt_press=true;max_frames=i+12;}});
     assert(episode_distance==9 && director.stats().interventions==0 && director.stats().cancelled>0);++cases;
+    for(unsigned interruption=0;interruption<5;++interruption) {
+        unsigned native_at_loss=0,scan_at_loss=0,subtitle_at_loss=0,prompt_at_loss=0,pauses_at_loss=0;
+        run([&](unsigned i){
+            if(i==1){episode_positions=true;pool_total=3;max_frames=2000;enable();director.settings.chance_permyriad=2000;}
+            if(help_prompt && !tasks_at_interrupt) {
+                tasks_at_interrupt=task_count;native_at_loss=native_calls;scan_at_loss=scan_calls;
+                subtitle_at_loss=subtitle_count;prompt_at_loss=prompt_count;pauses_at_loss=pause_count;max_frames=i+12;
+                if(interruption==0)authorization.mode=lw::RuntimeMode::online;
+                if(interruption==1)authorization.mode=lw::RuntimeMode::unknown;
+                if(interruption==2)authorization.mode=lw::RuntimeMode::transitioning;
+                if(interruption==3)authorization.host_reported=false;
+                if(interruption==4)supported=false;
+            }
+        });
+        assert(tasks_at_interrupt>0 && task_count==tasks_at_interrupt && pause_count==pauses_at_loss);
+        assert(native_calls==native_at_loss && scan_calls==scan_at_loss && subtitle_count==subtitle_at_loss && prompt_count==prompt_at_loss);
+        assert((prompt_deletes==prompt_count || interruption==4) && !world.armed());++cases;
+    }
+    run([](unsigned i){if(i==1){enable();key();}if(i==2){++authorization.session;key();}});
+    assert(task_count==1 && !world.armed());++cases;
     std::cout<<"Actual adapter entry-point fixtures passed: "<<cases<<" (fake SDK; no game executed)\n";
+#endif
 }

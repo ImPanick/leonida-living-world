@@ -15,7 +15,7 @@ import tempfile
 import venv
 import zipfile
 
-from public_archive import PRIVATE_SENTINEL, ROOT, entries, export, git, validate_entry
+from public_archive import LEGAL_FILES, PRIVATE_SENTINEL, ROOT, entries, export, git, validate_entry
 
 
 SECRET_PATTERNS = (
@@ -24,6 +24,11 @@ SECRET_PATTERNS = (
     re.compile(rb"AKIA[0-9A-Z]{16}"),
     re.compile(b"-----BEGIN " + rb"(?:RSA |EC |OPENSSH |DSA )?PRIVATE KEY-----"),
 )
+LEGAL_FOOTER = ("> **Legal:** Independently developed, unofficial mod for authorized offline single-player use only. "
+                "Original project code is [MIT-licensed](LICENSE). ViceHook is a separately installed prerequisite; "
+                "no game files, proprietary assets, loaders or circumvention tools are distributed. "
+                "Rockstar Games and Take-Two retain their respective rights; no affiliation or endorsement. "
+                "See [NOTICE.md](NOTICE.md) for third-party attribution.")
 
 
 def scan(content: bytes, location: str):
@@ -82,6 +87,13 @@ def audit():
         raise ValueError("README must retain the four concise player sections")
     if "experimental" not in readme or "runtime validation is pending" not in readme or len(readme.split()) > 450:
         raise ValueError("README must remain feature-focused and factual about unverified runtime status")
+    if (ROOT / "README.md").read_text().count(LEGAL_FOOTER)!=1:
+        raise ValueError("README must retain the concise standard legal footer")
+    notice=(ROOT / "NOTICE.md").read_text()
+    if any(term not in notice for term in ("v0.16.0/NOTICE.md", "v0.31.0/NOTICE.md", "Creative Commons Attribution 4.0", "505c54a", "import library")):
+        raise ValueError("scoped SDK/NativeDB attribution is incomplete")
+    if not (ROOT / "docs/RELEASE_POLICY.md").is_file() or any(not (ROOT / path).is_file() for path in LEGAL_FILES):
+        raise ValueError("permanent release policy or applicable license records missing")
     workflow = (ROOT / ".github/workflows/ci.yml").read_text()
     uses = re.findall(r"uses:\s*(\S+)", workflow)
     if not uses or any(not re.fullmatch(r"actions/(checkout|setup-python)@[0-9a-f]{40}", action) for action in uses):
@@ -168,6 +180,10 @@ def package():
             for name in expected_modules:
                 if archive.read(name) != public[name]:
                     raise ValueError("wheel module differs from source")
+            for name in {"LICENSE","NOTICE.md"} | LEGAL_FILES:
+                matches=[member for member in archive.namelist() if member.endswith(".dist-info/licenses/"+name)]
+                if len(matches)!=1 or archive.read(matches[0])!=public[name]:
+                    raise ValueError("wheel is missing a scoped legal record: "+name)
         with tarfile.open(next(distribution.glob("*.tar.gz"))) as archive:
             prefix = archive.getmembers()[0].name.split("/")[0]
             generated = {"PKG-INFO", "setup.cfg"} | {

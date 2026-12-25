@@ -9,7 +9,7 @@ description = "Staged NPC social encounters for ViceHook and deterministic offli
 readme = "README.md"
 requires-python = ">=3.11"
 license = "MIT"
-license-files = ["LICENSE"]
+license-files = ["LICENSE", "NOTICE.md", "licenses/*.txt"]
 dependencies = []
 
 [project.scripts]

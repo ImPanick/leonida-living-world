@@ -7,7 +7,9 @@ should influence what happens. You can watch, walk away, help, or become involve
 and face consequences that follow your own actions.
 
 The project has three distinct stages. **SDK adapter** means a concrete path in
-the current C++ add-on, with game runtime validation still pending. **Offline
+the current C++ add-on, with game runtime validation still pending. Its gameplay
+paths are currently gated: neither reviewed SDK supplies authoritative offline
+session proof. Local menus and the separate simulation remain usable. **Offline
 model** means implemented rules in the separate simulation, awaiting supported
 game bindings. **Planned** means a part of the vision that is not implemented as
 a live game feature. The offline models do not execute their crimes, police
